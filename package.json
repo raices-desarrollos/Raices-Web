@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:leads": "node --test \"functions/**/*.test.mjs\"",
+    "test:keyboard": "node scripts/qa-interest-keyboard.mjs",
     "dev:leads-api": "node scripts/leads-dev-server.mjs"
   },
   "dependencies": {

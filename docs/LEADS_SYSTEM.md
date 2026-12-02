@@ -212,11 +212,14 @@ Nunca hay credenciales en el frontend ni en el repo. `.env*` está en `.gitignor
 ## 8. Enlaces para compartir
 
 ```
-Registro (WhatsApp):  https://www.raices.dev/ceibo/registro/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal
+Registro (WhatsApp, enlace comercial):  https://www.raices.dev/ceibo/interes
+Registro (WhatsApp, enlace largo):     https://www.raices.dev/ceibo/registro/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal
 Registro (Instagram): https://www.raices.dev/ceibo/registro/?utm_source=instagram&utm_medium=social&utm_campaign=ceibo_vidal
 Presentación:         https://www.raices.dev/proyectos/ceibo-vidal/?utm_source=instagram&utm_medium=social&utm_campaign=ceibo_vidal
 Carpeta de venta:     https://www.raices.dev/ceibo/brochure
 ```
+
+**`/ceibo/interes` (enlace corto para WhatsApp).** Redirige a `/ceibo/registro/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal`, así que la atribución llega a las columnas UTM de la hoja igual que con el enlace largo. Implementación: `app/[alias]/interes/page.jsx` (se genera para todo proyecto con `lead.shortLink`; UTM definidos en `app/content/ceibo-vidal.ts`). Como el sitio es `output: 'export'`, no hay redirección de servidor: un script en línea ejecuta `location.replace` antes de hidratar (sin pantalla intermedia ni entrada extra en el historial; sin JavaScript, un enlace «Registrar mi interés»). Los UTM del enlace corto son los valores por defecto: si se agrega `?utm_content=nombre` (por ejemplo para distinguir quién envía), se suma o reemplaza el valor correspondiente. La vista previa de WhatsApp sale de las etiquetas Open Graph de esta misma página (título e imagen del registro); `noindex`. `/ceibo/registro` no cambia. Para otras campañas (Instagram, etc.) se usa el enlace largo.
 
 Otras campañas: cambiar `utm_source`/`utm_medium`/`utm_campaign` (y opcionalmente `utm_content`, `utm_term`). Si el sitio se sirve bajo `/Raices-Web` (GitHub Pages sin dominio propio), agregar ese prefijo. `/ceibo/registro` tiene `noindex`: se comparte por enlace, no hace falta que lo indexe un buscador.
 

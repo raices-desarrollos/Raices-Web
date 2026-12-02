@@ -39,6 +39,8 @@ export default function LogoIntro() {
   const startedAt = useRef(0);
   const finished = useRef(false);
   const leaving = useRef(false);
+  /** Quita los listeners globales de la intro. Se llama al terminar: fuera de la intro no queda ninguno. */
+  const detach = useRef(() => {});
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
@@ -53,6 +55,7 @@ export default function LogoIntro() {
   const finish = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
+    detach.current();
     release();
     try {
       sessionStorage.setItem(STORAGE_KEY, '1');
@@ -90,7 +93,11 @@ export default function LogoIntro() {
     timers.current.push(setTimeout(release, HERO_RELEASE_MS));
     timers.current.push(setTimeout(finish, TOTAL_MS));
 
+    // Solo mientras la intro está en pantalla. Este componente vive en el layout y sigue montado
+    // durante toda la sesión: si el listener quedara activo, su `preventDefault()` anularía Espacio,
+    // Enter y Escape en todo el sitio (no se podía escribir un espacio en los formularios).
     const onKey = (event) => {
+      if (finished.current || document.documentElement.dataset.intro !== 'playing') return;
       if (['Escape', 'Enter', ' ', 'ArrowDown', 'PageDown'].includes(event.key)) {
         event.preventDefault();
         skip();
@@ -106,12 +113,15 @@ export default function LogoIntro() {
     window.addEventListener('keydown', onKey);
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('touchmove', onWheel, { passive: false });
-
-    return () => {
-      clearTimers();
+    detach.current = () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('touchmove', onWheel);
+    };
+
+    return () => {
+      clearTimers();
+      detach.current();
     };
   }, [finish, release, skip]);
 
