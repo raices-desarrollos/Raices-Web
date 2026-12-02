@@ -11,6 +11,15 @@ export const contact = {
    * CONTACT_TO_EMAIL y RESEND_API_KEY viven solo en el worker, nunca en el frontend.
    */
   formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || '',
+  /**
+   * Endpoint del formulario comercial: la ruta `/leads` del mismo worker. Se puede apuntar a otro
+   * con NEXT_PUBLIC_LEADS_ENDPOINT. Vacío = el formulario no finge un envío.
+   */
+  leadsEndpoint:
+    process.env.NEXT_PUBLIC_LEADS_ENDPOINT ||
+    (process.env.NEXT_PUBLIC_FORM_ENDPOINT
+      ? `${process.env.NEXT_PUBLIC_FORM_ENDPOINT.replace(/\/+$/, '')}/leads`
+      : ''),
   /** Motivos del formulario. El primero es el valor por defecto. */
   subjects: ['Ceibo Vidal', 'Consulta general'],
 };

@@ -9,6 +9,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import ScrollEffects from './components/ScrollEffects';
+import AttributionCapture from './components/AttributionCapture';
 
 // Titulares editoriales: M PLUS U (fuente oficial de marca). Variable 300–500, archivo local
 // porque `next/font/google` no la incluye en su catálogo. No tiene itálica: el énfasis es
@@ -105,6 +106,7 @@ export default function RootLayout({ children }) {
         <Footer />
         <WhatsAppButton />
         <ScrollEffects />
+        <AttributionCapture />
       </body>
     </html>
   );

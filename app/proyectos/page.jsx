@@ -4,6 +4,7 @@ import { routes, ui } from '@/content/shared';
 import { PageHeader } from '../components/Primitives';
 import ProjectMark from '../components/ProjectMark';
 import CtaBand from '../components/CtaBand';
+import InterestLink from '../components/InterestLink';
 
 export const metadata = {
   title: { absolute: projectsContent.seo.title },
@@ -64,12 +65,24 @@ export default function ProjectsPage() {
                     <dd>{ui.labels.deliveryPrefixed(entry.deliveryYear)}</dd>
                   </div>
                 </dl>
-                <Link className="button button-arrow" href={routes.project(entry.slug)}>
-                  {projectsContent.card.viewLabel}
-                  <span className="button-arrow-icon" aria-hidden="true">
-                    →
-                  </span>
-                </Link>
+                <div className="project-card-actions">
+                  <Link className="button button-arrow" href={routes.project(entry.slug)}>
+                    {projectsContent.card.viewLabel}
+                    <span className="button-arrow-icon" aria-hidden="true">
+                      →
+                    </span>
+                  </Link>
+                  {/* CTA secundario: abre el registro de interés (`/{alias}/registro`) con los UTM de la sesión. */}
+                  {entry.lead ? (
+                    <InterestLink
+                      className="button button-secondary"
+                      href={entry.lead.href}
+                      project={entry.lead.project}
+                      source="projects-card">
+                      {entry.lead.invite.cta}
+                    </InterestLink>
+                  ) : null}
+                </div>
               </div>
             </li>
           ))}

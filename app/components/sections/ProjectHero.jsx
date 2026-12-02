@@ -28,16 +28,15 @@ export default function ProjectHero({ entry }) {
             </span>
           </Link>
           {entry.brochure ? (
-            <a
+            <Link
               className="button button-download"
               href={entry.brochure.href}
-              download={entry.brochure.filename}
               target="_blank"
               rel="noopener"
               data-download="brochure">
               {entry.brochure.label}
               <DownloadIcon />
-            </a>
+            </Link>
           ) : null}
         </div>
         <Link className="text-link text-link-arrow pj-hero-explore" href={entry.hero.primaryCta.href}>

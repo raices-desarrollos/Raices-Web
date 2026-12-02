@@ -134,6 +134,7 @@
   }
 
   .pj-hero-mark .project-mark-logo {
+    --logo-w: 150px !important;
     width: 150px !important;
   }
 
@@ -933,10 +934,14 @@
 }
 
 .project-mark-logo {
+  --logo-w: 190px;
   display: block;
-  width: 190px;
+  width: var(--logo-w);
   max-width: 100%;
   height: auto;
+  /* Los PNG del logo tienen 10 px de margen transparente a cada lado (de 622): se compensa para
+     que el borde visible de la «C» quede en la misma línea que la dirección y el titular. */
+  margin-left: calc(var(--logo-w) * -0.0161);
 }
 
 .project-mark-address {
@@ -1065,5 +1070,1167 @@
 
   .site-footer-nav {
     gap: 4px;
+  }
+}
+
+/* Página de privacidad */
+
+.legal-inner {
+  display: grid;
+  gap: clamp(28px, 4vw, 48px);
+  max-width: 760px;
+}
+
+.legal-block {
+  display: grid;
+  gap: 12px;
+}
+
+.legal-block h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 300;
+  color: var(--blanco);
+}
+
+.legal-block p,
+.legal-contact {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Light theme del registro de interés (`.lead-section-light`, aplicado a `.interest-dialog`).
+   Los tokens se reasignan acá, de modo que `.field`, `.button`, `.kicker`, etc. heredan los valores
+   claros sin duplicar reglas. Carbón para texto, Musgo para estados.
+   Contrastes sobre #EAE5DC: texto 15,0:1 · texto suave 10,9:1 · secundario 6,4:1 · placeholder 4,6:1 ·
+   Musgo 5,8:1 · error 5,1:1 · bordes de campos y fichas 3,6:1 · texto claro sobre Musgo 6,2:1.
+   -------------------------------------------------------------------------- */
+
+.lead-section-light {
+  --bg: #eae5dc;
+  --text: #101210;
+  --text-soft: #2b2f2a;
+  --muted: #4f514a;
+  --accent: #50594d;
+  --line: rgba(16, 18, 16, 0.18);
+  --line-strong: rgba(16, 18, 16, 0.52);
+  --lead-error: #9a4630;
+  --lead-on-moss: #f0ede6;
+
+  background: var(--bg);
+  color: var(--text);
+  border-top: 0;
+  color-scheme: light;
+}
+
+.lead-section-light .field input::placeholder,
+.lead-section-light .field textarea::placeholder {
+  color: #66675f;
+}
+
+.lead-section-light .field select {
+  color-scheme: light;
+}
+
+.lead-section-light .field select option {
+  background: #f0ede6;
+  color: #101210;
+}
+
+.lead-section-light .field-check label {
+  color: var(--text-soft);
+}
+
+.lead-section-light .button:focus-visible,
+.lead-section-light a:focus-visible,
+.lead-section-light .field input:focus-visible,
+.lead-section-light .field textarea:focus-visible,
+.lead-section-light .field select:focus-visible {
+  outline-color: var(--text);
+}
+
+.lead-section-light .button-fill {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--lead-on-moss);
+}
+
+.lead-section-light .button-fill:hover,
+.lead-section-light .button-fill:focus-visible {
+  border-color: var(--accent);
+  color: var(--lead-on-moss);
+}
+
+.lead-section-light .button-fill::before {
+  background: var(--accent);
+}
+
+.lead-section-light .button:not(.button-fill)::before {
+  background: var(--text);
+}
+
+.lead-section-light .button:not(.button-fill):hover,
+.lead-section-light .button:not(.button-fill):focus-visible {
+  color: var(--lead-on-moss);
+}
+
+.lead-section-light .field.is-invalid input,
+.lead-section-light .field.is-invalid textarea {
+  border-color: var(--lead-error);
+}
+
+.lead-section-light .field-error {
+  color: var(--lead-error);
+}
+
+/* Invitación breve a registrar interés, dentro de la página del proyecto. */
+
+.interest-invite {
+  padding: clamp(48px, 6vw, 80px) var(--gutter);
+  border-top: var(--line-width) solid var(--line);
+}
+
+.interest-invite-inner {
+  max-width: var(--container);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 5vw, 72px);
+}
+
+.interest-invite-copy {
+  max-width: 560px;
+}
+
+.interest-invite-title {
+  margin-bottom: 14px;
+  font-size: clamp(26px, 2.6vw, 40px);
+}
+
+.interest-invite-copy > p:not(.kicker) {
+  margin: 0;
+  color: var(--muted);
+}
+
+.interest-invite-action {
+  flex: none;
+}
+
+@media (max-width: 759px) {
+  .interest-invite-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .interest-invite-action .button {
+    width: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Registro de interés conversacional (`InterestDialog` + `InterestFlow`) · dirección «Lámina».
+   Escritorio: lámina partida — placa con renders del proyecto + columna editorial. Mobile: pantalla
+   completa, respuestas ancladas abajo (pulgar) y acción fija. Las opciones son filas de índice con
+   filete, no botones. Transiciones entre etapas: Web Animations API (InterestFlow).
+   -------------------------------------------------------------------------- */
+
+.interest-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.interest-layer[hidden] {
+  display: none;
+}
+
+.interest-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 11, 10, 0.74);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.interest-dialog {
+  position: relative;
+  display: flex;
+  width: min(1160px, calc(100vw - 64px));
+  height: min(700px, calc(100dvh - 64px));
+  overflow: hidden;
+  border-radius: var(--radius-button);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  outline: none;
+}
+
+.interest-flow {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* --- Placa: renders reales del proyecto, logo oficial y cota. --- */
+
+.interest-plate {
+  position: relative;
+  overflow: hidden;
+  background: #161714;
+  color: #d1c7ba;
+}
+
+.interest-plate-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.045);
+  transition:
+    opacity 900ms var(--ease-std),
+    transform 1600ms var(--ease-out-expo);
+}
+
+.interest-plate-img.is-active {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 1;
+  will-change: opacity, transform;
+}
+
+/* La anterior espera debajo, opaca, hasta que la nueva termina de aparecer. */
+.interest-plate-img.is-prev {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Velo funcional: asegura la lectura del logo (arriba) y de la cota (abajo) sobre cualquier render. */
+.interest-plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(to bottom, rgba(16, 18, 16, 0.52), rgba(16, 18, 16, 0) 30%),
+    linear-gradient(to top, rgba(16, 18, 16, 0.84), rgba(16, 18, 16, 0.4) 20%, rgba(16, 18, 16, 0) 44%);
+  pointer-events: none;
+}
+
+.interest-plate-logo {
+  position: absolute;
+  z-index: 3;
+  top: 34px;
+  left: 36px;
+  width: 112px;
+  height: auto;
+}
+
+.interest-plate-caption,
+.interest-plate-note {
+  position: absolute;
+  z-index: 3;
+  bottom: 30px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(16, 18, 16, 0.55);
+}
+
+.interest-plate-caption {
+  left: 36px;
+  display: grid;
+  font-weight: 600;
+}
+
+.interest-plate-caption span:first-child {
+  animation: interestFade 700ms var(--ease-std) both;
+}
+
+.interest-plate-caption span + span {
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+/* Nota de render en vertical, como la leyenda al margen de una lámina. */
+.interest-plate-note {
+  right: 18px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  opacity: 0.86;
+}
+
+/* --- Columna editorial. --- */
+
+.interest-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.interest-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 26px 0 clamp(36px, 5vw, 68px);
+}
+
+.interest-back,
+.interest-skip,
+.interest-link {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--dur-ui) var(--ease-std);
+}
+
+.interest-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  min-height: 40px;
+}
+
+.interest-back svg {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.interest-back[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.interest-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.interest-ticks {
+  display: flex;
+  gap: 4px;
+}
+
+.interest-ticks i {
+  width: 18px;
+  height: 2px;
+  background: var(--line);
+  transition: background-color 520ms var(--ease-std);
+}
+
+.interest-ticks i.is-done {
+  background: var(--text);
+}
+
+.interest-count {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.interest-count em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.interest-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.interest-close:focus-visible,
+.interest-back:focus-visible,
+.interest-skip:focus-visible,
+.interest-link:focus-visible,
+.interest-row:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.interest-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 4.5dvh, 40px) clamp(36px, 5vw, 68px) 36px;
+}
+
+/* Pregunta, respuestas y acción forman un solo bloque. Arranca siempre a la misma altura para que
+   el título no salte entre etapas; los mensajes de cierre se centran. */
+.interest-flow[data-kind='message'] .interest-stage::before {
+  content: '';
+  flex: 0.8 0 0;
+}
+
+.interest-flow[data-kind='message'] .interest-stage::after {
+  content: '';
+  flex: 1 0 0;
+}
+
+.interest-panel,
+.interest-foot {
+  flex: none;
+  width: 100%;
+  max-width: 500px;
+}
+
+.interest-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.interest-eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+
+.interest-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.5vw, 34px);
+  font-weight: 300;
+  line-height: 1.16;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  outline: none;
+  text-wrap: balance;
+}
+
+.interest-hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.interest-body {
+  margin-top: 26px;
+}
+
+/* --- Filas de respuesta. --- */
+
+.interest-rows {
+  display: grid;
+  margin-inline: -14px;
+}
+
+.interest-rows-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+}
+
+.interest-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: var(--line-width) solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast) var(--ease-std);
+  animation: interestRowIn 560ms var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms + 90ms);
+}
+
+.interest-rows:not(.interest-rows-pair) .interest-row:first-child,
+.interest-rows-pair .interest-row:nth-child(-n + 2) {
+  border-top: var(--line-width) solid var(--line);
+}
+
+/* Filete Musgo que se traza al elegir. */
+.interest-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--line-width) * -1);
+  height: 1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 560ms var(--ease-out-expo);
+}
+
+.interest-row-text {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.interest-row-label {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 1.3;
+}
+
+.interest-row-sub {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.interest-row-meta {
+  flex: none;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-ui) var(--ease-std);
+}
+
+.interest-row-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition:
+    opacity var(--dur-ui) var(--ease-std),
+    transform var(--dur-fast) var(--ease),
+    color var(--dur-ui) var(--ease-std),
+    background-color var(--dur-ui) var(--ease-std),
+    border-color var(--dur-ui) var(--ease-std);
+}
+
+.interest-row-mark[data-kind='check'] {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  color: var(--lead-on-moss);
+}
+
+.interest-row-mark[data-kind='check'] path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 360ms var(--ease-std) 60ms;
+}
+
+/* Selección única: la flecha está siempre, tenue, para decir que el renglón se puede elegir. */
+.interest-row-mark[data-kind='arrow'] {
+  opacity: 0.42;
+  transform: translateX(-6px);
+  color: var(--muted);
+}
+
+.interest-row.is-mark-first {
+  align-items: flex-start;
+  padding-block: 16px;
+}
+
+.interest-row.is-mark-first .interest-row-mark {
+  margin-top: 3px;
+}
+
+.interest-row.is-mark-first .interest-row-label {
+  font-size: 18px;
+}
+
+@media (hover: hover) {
+  .interest-row:hover {
+    background: rgba(16, 18, 16, 0.035);
+  }
+
+  .interest-row:hover .interest-row-text {
+    transform: translateX(5px);
+  }
+
+  .interest-row:hover .interest-row-mark[data-kind='check'] {
+    border-color: var(--text);
+  }
+
+  .interest-row:hover .interest-row-mark[data-kind='arrow'] {
+    opacity: 1;
+    transform: translateX(0);
+    color: var(--text);
+  }
+
+  .interest-back:hover:not(:disabled),
+  .interest-skip:hover,
+  .interest-link:hover {
+    color: var(--text);
+  }
+
+  .interest-back:hover:not(:disabled) svg {
+    transform: translateX(-4px);
+  }
+
+  .interest-close:hover {
+    transform: rotate(90deg);
+  }
+}
+
+.interest-row:active {
+  background: rgba(16, 18, 16, 0.07);
+}
+
+.interest-row:active .interest-row-text {
+  transform: translateX(8px);
+}
+
+.interest-row.is-selected {
+  background: rgba(80, 89, 77, 0.09);
+}
+
+.interest-row.is-selected::after {
+  transform: scaleX(1);
+}
+
+.interest-row.is-selected .interest-row-label {
+  font-weight: 400;
+}
+
+.interest-row.is-selected .interest-row-meta {
+  color: var(--text);
+}
+
+.interest-row.is-selected .interest-row-mark[data-kind='check'] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.interest-row.is-selected .interest-row-mark[data-kind='check'] path {
+  stroke-dashoffset: 0;
+}
+
+.interest-row.is-selected .interest-row-mark[data-kind='arrow'] {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--accent);
+}
+
+/* --- Campos de texto: línea de firma, sin caja. --- */
+
+.interest-field {
+  margin-bottom: 26px;
+}
+
+.interest-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.interest-field label span {
+  font-weight: 400;
+}
+
+.interest-field input {
+  display: block;
+  width: 100%;
+  padding: 10px 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 300;
+  line-height: 1.3;
+  outline: none;
+  caret-color: var(--accent);
+  transition:
+    background-size 560ms var(--ease-out-expo),
+    border-color var(--dur-ui) var(--ease-std);
+}
+
+.interest-field-minor input {
+  font-size: 20px;
+}
+
+.interest-field input::placeholder {
+  color: #66675f;
+  opacity: 0.7;
+}
+
+.interest-field input:focus {
+  background-size: 100% 2px;
+}
+
+.interest-field input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100px var(--bg) inset;
+  -webkit-text-fill-color: var(--text);
+}
+
+.interest-field.is-invalid input {
+  border-bottom-color: var(--lead-error);
+  background-image: linear-gradient(var(--lead-error), var(--lead-error));
+}
+
+.interest-field-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--lead-error);
+}
+
+.interest-rows .interest-field-error {
+  grid-column: 1 / -1;
+  padding-inline: 14px;
+}
+
+.interest-privacy {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.interest-privacy a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.interest-alert {
+  margin-top: 18px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--lead-error);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.interest-alert p {
+  margin: 0 0 4px;
+}
+
+/* --- Acción: pegada al contenido, no al borde del modal. --- */
+
+.interest-foot {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 52px;
+  margin-top: 28px;
+}
+
+.interest-enter {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.interest-skip {
+  margin-left: auto;
+}
+
+.interest-foot > .interest-skip:first-child {
+  margin-left: 0;
+}
+
+.interest-link {
+  color: var(--text);
+  border-bottom: 1px solid var(--line-strong);
+  padding: 4px 0;
+}
+
+/* --- Cierre (gracias / no disponible). --- */
+
+.interest-summary {
+  margin: 26px 0 0;
+  border-top: var(--line-width) solid var(--line-strong);
+}
+
+.interest-summary div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 13px 0;
+  border-bottom: var(--line-width) solid var(--line);
+  animation: interestRowIn 560ms var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 260ms);
+}
+
+.interest-summary dt {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.interest-summary dd {
+  margin: 0;
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-size: 16px;
+  text-align: right;
+}
+
+.interest-outro-actions {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.interest-outro-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
+
+@keyframes interestRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes interestFade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* --- Tablet: la placa se angosta. --- */
+
+@media (max-width: 1023px) {
+  .interest-flow {
+    grid-template-columns: minmax(0, 0.58fr) minmax(0, 1fr);
+  }
+
+  .interest-plate-note {
+    display: none;
+  }
+}
+
+/* --- Escritorio de poca altura. --- */
+
+@media (min-width: 760px) and (max-height: 620px) {
+  .interest-dialog {
+    height: calc(100dvh - 24px);
+  }
+
+  .interest-head {
+    padding-top: 10px;
+  }
+
+  .interest-stage {
+    padding-block: 8px 16px;
+  }
+
+  .interest-row {
+    min-height: 46px;
+    padding-block: 6px;
+  }
+
+  .interest-body,
+  .interest-foot {
+    margin-top: 16px;
+  }
+}
+
+/* --- Mobile: pantalla completa, una mano. --- */
+
+@media (max-width: 759px) {
+  .interest-layer {
+    align-items: flex-start;
+  }
+
+  .interest-dialog {
+    top: var(--interest-top, 0);
+    width: 100vw;
+    height: var(--interest-vh, 100dvh);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .interest-flow {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .interest-main {
+    display: contents;
+  }
+
+  .interest-head {
+    order: 1;
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    gap: 0;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 2px 14px;
+  }
+
+  .interest-back {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .interest-back span {
+    display: none;
+  }
+
+  .interest-progress {
+    justify-content: center;
+  }
+
+  .interest-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* La placa pasa a ser una franja; solo acompaña cuando hay lugar (ni teclado ni pantallas bajas). */
+  .interest-plate {
+    order: 2;
+    /* Absorbe la altura libre: en pantallas altas la imagen crece en lugar de dejar un hueco. */
+    flex: 3 1 104px;
+    min-height: 96px;
+    max-height: 250px;
+    margin: 8px 20px 0;
+  }
+
+  .interest-flow[data-kind='text'] .interest-plate,
+  .interest-layer[data-keyboard] .interest-plate {
+    display: none;
+  }
+
+  .interest-plate-logo {
+    top: 14px;
+    left: 16px;
+    width: 72px;
+  }
+
+  .interest-plate-caption {
+    left: 16px;
+    font-size: 10px;
+  }
+
+  .interest-plate-caption span + span {
+    display: none;
+  }
+
+  .interest-plate-caption {
+    bottom: 31px;
+  }
+
+  /* En la franja la nota vuelve a ser horizontal, bajo el epígrafe. */
+  .interest-plate-note {
+    display: block;
+    left: 16px;
+    right: auto;
+    bottom: 12px;
+    font-size: 8px;
+    writing-mode: horizontal-tb;
+    transform: none;
+    white-space: nowrap;
+  }
+
+  .interest-stage {
+    order: 3;
+    flex: 1 1 auto;
+    padding: 16px 20px 0;
+  }
+
+  .interest-stage::before,
+  .interest-stage::after {
+    content: none;
+  }
+
+  .interest-panel {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+  }
+
+  .interest-eyebrow {
+    margin-bottom: 12px;
+  }
+
+  .interest-title {
+    font-size: 26px;
+  }
+
+  /* Las respuestas se apoyan abajo, al alcance del pulgar; los campos quedan arriba, sobre el teclado. */
+  .interest-flow[data-kind='choice'] .interest-body {
+    margin-top: auto;
+    padding-top: 22px;
+  }
+
+  .interest-rows {
+    margin-inline: -20px;
+  }
+
+  .interest-rows-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .interest-rows-pair .interest-row:nth-child(2) {
+    border-top: 0;
+  }
+
+  .interest-row {
+    min-height: 58px;
+    padding-inline: 20px;
+  }
+
+  .interest-rows-pair .interest-row {
+    min-height: 52px;
+  }
+
+  .interest-rows .interest-field-error {
+    padding-inline: 20px;
+  }
+
+  .interest-field input {
+    font-size: 24px;
+  }
+
+  .interest-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    max-width: none;
+    margin-top: 0;
+    padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
+
+  .interest-next {
+    flex: 1;
+  }
+
+  .interest-enter {
+    display: none;
+  }
+
+  .interest-skip,
+  .interest-foot > .interest-skip:first-child {
+    min-height: 44px;
+    margin-left: auto;
+    padding-inline: 8px;
+  }
+
+  .interest-outro-actions {
+    margin-top: auto;
+    padding: 24px 0 calc(18px + env(safe-area-inset-bottom));
+    justify-items: stretch;
+  }
+
+  .interest-outro-links {
+    justify-content: space-between;
+  }
+}
+
+/* Mobile bajo (iPhone SE, horizontal): sin franja y filas compactas. */
+@media (max-width: 759px) and (max-height: 700px) {
+  .interest-flow:not([data-kind='message']) .interest-plate {
+    display: none;
+  }
+
+  .interest-row {
+    min-height: 50px;
+  }
+
+  .interest-rows-pair .interest-row {
+    min-height: 46px;
+  }
+
+}
+
+/* En táctil el :hover queda «pegado» tras el toque y el botón seguía en Musgo en la etapa
+   siguiente: ahí el relleno solo aparece mientras se presiona. */
+@media (hover: none) {
+  .interest-dialog .button:hover:not(:focus-visible)::before {
+    transform: translateY(101%);
+  }
+
+  .interest-dialog .button-fill:hover:not(:focus-visible) {
+    border-color: var(--text);
+  }
+
+  .interest-dialog .button:active:not(:focus-visible)::before {
+    transform: none;
+  }
+}
+
+/* «o Enter» solo donde hay teclado físico probable: puntero fino con hover. */
+@media (hover: none), (pointer: coarse) {
+  .interest-enter {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interest-plate-img,
+  .interest-ticks i,
+  .interest-row,
+  .interest-row::after,
+  .interest-row-text,
+  .interest-row-mark,
+  .interest-row-mark path,
+  .interest-field input,
+  .interest-close,
+  .interest-back svg {
+    transition: none;
+  }
+
+  .interest-row,
+  .interest-summary div,
+  .interest-plate-caption span:first-child {
+    animation: none;
+  }
+
+  .interest-plate-img {
+    transform: none;
   }
 }

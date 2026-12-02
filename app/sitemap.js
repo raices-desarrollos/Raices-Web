@@ -17,5 +17,6 @@ export default function sitemap() {
     })),
     { url: url(routes.about), lastModified, changeFrequency: 'yearly', priority: 0.6 },
     { url: url(routes.contact), lastModified, changeFrequency: 'yearly', priority: 0.7 },
+    { url: url(routes.privacy), lastModified, changeFrequency: 'yearly', priority: 0.2 },
   ];
 }

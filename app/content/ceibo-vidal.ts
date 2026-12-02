@@ -1,17 +1,27 @@
+import { resolveBrochureDestination } from './brochure';
 import { asset, partners, routes } from './shared';
 
+/** Alias corto del proyecto en enlaces compartibles: /ceibo/brochure y /ceibo/registro. */
+const CEIBO_ALIAS = 'ceibo';
+
+/** Sin nota en los renders de la página del proyecto (decisión del pulido final). */
 const renderNote = '';
+/** Nota de la lámina del registro de interés: ahí sí se identifica el material comercial. */
+const plateNote = 'Material comercial. Renders de referencia.';
 const referenceNote = 'Imagen de referencia';
 
-/** WebP derivado de `docs/assets/ceibo-vidal`, con el mismo nombre de versión. */
-function ceiboShot(file: string, width: number, height: number, alt: string) {
+/**
+ * WebP derivado de `docs/assets/ceibo-vidal`, con el mismo nombre de versión. `small` es el ancho
+ * de la versión reducida que existe en `public/assets/images/` (`{file}-{small}.webp`).
+ */
+function ceiboShot(file: string, width: number, height: number, alt: string, small = 800) {
   const src = asset(`/assets/images/${file}.webp`);
   return {
     src,
     width,
     height,
     alt,
-    srcSet: `${asset(`/assets/images/${file}-800.webp`)} 800w, ${src} ${width}w`,
+    srcSet: `${asset(`/assets/images/${file}-${small}.webp`)} ${small}w, ${src} ${width}w`,
   } as const;
 }
 
@@ -31,6 +41,8 @@ const facadeClose = {
     1312,
     1199,
     'Acceso de Ceibo Vidal, con el nombre en la fachada, la madera del hall y el balcón del primer piso',
+    // La versión reducida de este render es de 828 px: con el 800 por defecto el `srcSet` daba 404.
+    828,
   ),
   /** Este render tiene su derivado en 828 px, no en 800: sin esto la banda pedía un archivo inexistente. */
   srcSet: `${asset('/assets/images/imagen_fachada_cerca_v0-828.webp')} 828w, ${asset('/assets/images/imagen_fachada_cerca_v0.webp')} 1312w`,
@@ -90,6 +102,38 @@ const hallEntrance = {
   note: renderNote,
 } as const;
 
+const parking = {
+  ...ceiboShot(
+    'imagen_estacionamiento_v0',
+    1387,
+    1134,
+    'Render de las cocheras de Ceibo Vidal en planta baja, con autos estacionados junto a un cantero y el sendero de acceso',
+  ),
+  note: referenceNote,
+} as const;
+
+/** Renders de cada tipología: los usa la sección Tipologías. El del monoambiente, también el registro. */
+const renderTres = ceiboShot(
+  'imagen_3amb_v1',
+  1600,
+  544,
+  'Render del estar-comedor del tres ambientes, con living, mesa y salida al balcón',
+);
+
+const renderMono = ceiboShot(
+  'imagen_mono_v1',
+  1448,
+  1086,
+  'Render del monoambiente, con estar, cama y salida al balcón al fondo',
+);
+
+const renderDos = ceiboShot(
+  'imagen_2amb_v0',
+  1600,
+  600,
+  'Render del estar-comedor del dos ambientes, con living, mesa, cocina integrada y balcón',
+);
+
 /**
  * Contenido de Ceibo Vidal. Independiente del contenido institucional de Raíces.
  * No inventar superficies, precios, amenities ni estados que no estén acá.
@@ -137,13 +181,24 @@ export const ceiboVidalContent = {
     },
   },
   /**
-   * Carpeta comercial descargable (copia optimizada para web de docs/commercial/). Al actualizar
-   * la carpeta, reemplazar el PDF en `public/downloads/` conservando este nombre.
+   * Carpeta de venta. Todos los accesos del sitio (hero, registro de interés, gracias) apuntan a
+   * `href` (/ceibo/brochure), que redirige a `destination` (PDF en Google Drive). Para actualizarla,
+   * reemplazar el archivo en Drive conservando el enlace (ver docs/LEADS_SYSTEM.md). El PDF de
+   * `public/downloads/` es solo el respaldo si la variable está vacía.
    */
   brochure: {
-    label: 'Descargar brochure',
-    href: asset('/downloads/Ceibo-Vidal-Brochure.pdf'),
-    filename: 'Ceibo-Vidal-Brochure.pdf',
+    label: 'Ver carpeta de venta',
+    /** Alias corto: raices.dev/ceibo/brochure. Es el único enlace que se comparte; no cambia nunca. */
+    alias: CEIBO_ALIAS,
+    href: routes.brochure(CEIBO_ALIAS),
+    /**
+     * Destino actual. Se define con NEXT_PUBLIC_CEIBO_VIDAL_BROCHURE_URL (enlace público de Google
+     * Drive) y, mientras esté vacío, usa el PDF ya publicado en el sitio. Ver docs/LEADS_SYSTEM.md.
+     */
+    destination: resolveBrochureDestination(
+      process.env.NEXT_PUBLIC_CEIBO_VIDAL_BROCHURE_URL,
+      asset('/downloads/Ceibo-Vidal-Brochure.pdf'),
+    ),
   },
   intro: {
     label: 'Síntesis del proyecto',
@@ -262,14 +317,7 @@ export const ceiboVidalContent = {
           height: 893,
           alt: 'Planta amoblada de la unidad A de tres ambientes, con estar-comedor, dos dormitorios, dos baños y balcón',
         },
-        render: {
-          ...ceiboShot(
-            'imagen_3amb_v1',
-            1600,
-            544,
-            'Render del estar-comedor del tres ambientes, con living, mesa y salida al balcón',
-          ),
-        },
+        render: renderTres,
         areas: [
           { label: 'Cubierto', value: '71 m²' },
           { label: 'Balcón', value: '11 m²' },
@@ -289,14 +337,7 @@ export const ceiboVidalContent = {
           height: 485,
           alt: 'Planta amoblada del monoambiente, unidad B, con estar, dormitorio, cocina, baño y balcón',
         },
-        render: {
-          ...ceiboShot(
-            'imagen_mono_v1',
-            1448,
-            1086,
-            'Render del monoambiente, con estar, cama y salida al balcón al fondo',
-          ),
-        },
+        render: renderMono,
         areas: [
           { label: 'Cubierto', value: '34 m²' },
           { label: 'Balcón', value: '3 m²' },
@@ -316,14 +357,7 @@ export const ceiboVidalContent = {
           height: 767,
           alt: 'Planta amoblada de la unidad C de dos ambientes, con estar-comedor, dormitorio, baño y balcón',
         },
-        render: {
-          ...ceiboShot(
-            'imagen_2amb_v0',
-            1600,
-            600,
-            'Render del estar-comedor del dos ambientes, con living, mesa, cocina integrada y balcón',
-          ),
-        },
+        render: renderDos,
         areas: [
           { label: 'Cubierto', value: '48 m²' },
           { label: 'Balcón', value: '6 m²' },
@@ -368,6 +402,10 @@ export const ceiboVidalContent = {
     ariaLabel: 'Socios del proyecto',
     items: partners,
   },
+  /**
+   * Consulta comercial: bloque de contacto al final de la página (formulario de contacto, email +
+   * planilla). Es distinto del registro de interés (`lead`), que vive en su propia pantalla.
+   */
   contact: {
     id: 'consultas',
     kicker: 'Siguiente paso',
@@ -375,6 +413,71 @@ export const ceiboVidalContent = {
     text: 'Unidades disponibles y forma de pago. Un solo canal.',
     note: 'Material comercial. Renders de referencia.',
     defaultSubject: 'Ceibo Vidal',
+  },
+  /**
+   * Registro de interés: experiencia conversacional (`InterestFlow`) que se abre como modal sobre esta
+   * página y tiene URL propia en `/ceibo/registro`; más un bloque breve de invitación (`invite`). `project` es la clave del catálogo del
+   * backend (functions/leads/catalog.js); los `id` de tipologías deben coincidir con los de allí.
+   */
+  lead: {
+    id: 'registro',
+    alias: CEIBO_ALIAS,
+    href: routes.interest(CEIBO_ALIAS),
+    project: 'ceibo-vidal',
+    invite: {
+      kicker: 'Novedades',
+      title: 'Mantenete al tanto de Ceibo Vidal.',
+      text: 'Recibí información sobre disponibilidad, novedades y oportunidades del proyecto.',
+      cta: 'Quiero recibir novedades',
+    },
+    seo: {
+      title: 'Registrá tu interés en Ceibo Vidal',
+      description: 'Dejá tus datos y contanos qué tipo de unidad buscás en Ceibo Vidal.',
+    },
+    /**
+     * `meta` es la superficie total de la unidad (la misma de la sección Tipologías) y `media` la
+     * clave de la imagen que muestra la lámina del registro mientras esa opción está en foco.
+     * Las tres unidades comparten un único render de interior (`interior`): al pasar de una a otra
+     * la lámina no cambia, y el epígrafe lo presenta como ilustrativo, no como esa tipología.
+     */
+    typologies: [
+      { id: 'monoambiente', label: 'Monoambiente', meta: '37 m²', media: 'interior' },
+      { id: '2-ambientes', label: '2 ambientes', meta: '54 m²', media: 'interior' },
+      { id: '3-ambientes', label: '3 ambientes', meta: '82 m²', media: 'interior' },
+      { id: 'cochera', label: 'Cochera', meta: 'Planta baja', media: 'parking' },
+      { id: 'evaluando', label: 'Todavía estoy evaluando', exclusive: true, media: 'facade' },
+    ],
+    typologiesNote: 'Superficies totales aproximadas.',
+    /** Identidad del proyecto en la lámina. Logo oficial (no se redibuja). */
+    mark: {
+      light: { src: asset('/assets/brand/ceibo_logo_blanco.png'), width: 622, height: 257 },
+      alt: 'Ceibo Vidal',
+      address: 'Vidal 3849 · Saavedra',
+    },
+    /**
+     * Lámina del registro: solo renders reales del proyecto, con su nota. `steps` indica qué imagen
+     * acompaña cada etapa; en Tipologías la reemplaza la de la opción en foco.
+     */
+    media: {
+      balconies: { ...facadeZoom, caption: 'Balcones', position: '50% 38%' },
+      interior: { ...renderMono, caption: 'Interior ilustrativo', note: 'Render ilustrativo de referencia', position: '42% 50%' },
+      parking: { ...parking, caption: 'Cocheras', position: '70% 50%' },
+      access: { ...facadeClose, caption: 'Acceso', note: plateNote, position: '34% 60%' },
+      terrace: { ...terrace, caption: 'Terraza común', position: '50% 78%' },
+      hall: { ...hallGarden, caption: 'Hall', note: plateNote, position: '72% 60%' },
+      sum: { ...sum, caption: 'SUM', note: plateNote },
+      facade: { ...facade, caption: 'Fachada sobre Vidal', note: plateNote, position: '50% 42%' },
+    },
+    steps: {
+      typologies: 'balconies',
+      purpose: 'terrace',
+      heardFrom: 'access',
+      name: 'hall',
+      contact: 'sum',
+      consents: 'balconies',
+      thanks: 'facade',
+      unavailable: 'facade',
+    },
   },
   /**
    * Forma de pago de la carpeta comercial. No se publica: la sección no está en la web.

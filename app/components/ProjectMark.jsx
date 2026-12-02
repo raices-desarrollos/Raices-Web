@@ -16,7 +16,7 @@ export default function ProjectMark({ project, as: Tag = 'div', id, className = 
           width={project.logo.width}
           height={project.logo.height}
           alt={project.name}
-          style={logoWidth ? { width: logoWidth } : undefined}
+          style={logoWidth ? { width: logoWidth, '--logo-w': `${logoWidth}px` } : undefined}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           decoding={priority ? 'sync' : 'async'}

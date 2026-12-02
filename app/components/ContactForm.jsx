@@ -2,12 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { contact, contactContent } from '@/content/contact';
-import { trackFormSubmit } from '../lib/analytics';
+import { getAttribution } from '../lib/attribution';
+import { trackContactFormError, trackContactFormStarted, trackContactFormSubmitted } from '../lib/analytics';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USES_ENDPOINT = Boolean(contact.formEndpoint);
 const MIN_FILL_MS = 3000; // un humano tarda más que esto en completar el formulario
 const form = contactContent.form;
+
+const newSubmissionId = () =>
+  globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+
+/** Slug para analytics (nunca datos personales): el motivo "Ceibo Vidal" → 'ceibo-vidal'; el resto → 'general'. */
+const projectOf = (subject) => (subject === 'Ceibo Vidal' ? 'ceibo-vidal' : 'general');
 
 function validate(fields) {
   const errors = {};
@@ -20,9 +27,12 @@ function validate(fields) {
 }
 
 /**
- * Formulario de contacto.
+ * Formulario de contacto (consulta comercial). No es el registro de interés: acá la persona
+ * escribe un mensaje y espera una respuesta; no se registra ninguna autorización de novedades.
  *  - Con NEXT_PUBLIC_FORM_ENDPOINT: POST JSON al worker (`functions/contact-worker.js`),
- *    que envía el email con Resend. El éxito se confirma solo si el servidor respondió OK.
+ *    que envía el email con Resend y registra la consulta en la planilla de leads (dos operaciones
+ *    separadas; ver functions/leads/contact.js). El éxito se confirma solo si el servidor respondió OK.
+ *  - `submissionId` viaja en cada reintento del mismo envío para que no se duplique la consulta.
  *  - Sin endpoint: no se finge un envío. El formulario lo dice y WhatsApp sigue disponible.
  */
 export default function ContactForm({ defaultSubject }) {
@@ -38,19 +48,33 @@ export default function ContactForm({ defaultSubject }) {
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [honeypot, setHoneypot] = useState('');
   const startedAt = useRef(0);
+  const started = useRef(false);
+  const submissionId = useRef('');
+  const inFlight = useRef(false);
 
   useEffect(() => {
     startedAt.current = Date.now();
     const params = new URLSearchParams(window.location.search);
     const asunto = params.get('asunto');
     const mensaje = params.get('mensaje');
-    if (!asunto && !mensaje) return;
-    setFields((current) => ({
-      ...current,
-      asunto: asunto && contact.subjects.includes(asunto) ? asunto : current.asunto,
-      mensaje: mensaje ? mensaje.trim().slice(0, 400) : current.mensaje,
-    }));
+    if (!asunto && !mensaje) return undefined;
+    // Se aplica en el siguiente frame: el HTML estático (sin parámetros) hidrata primero igual que
+    // el servidor y recién después se completan los valores que vienen en la URL.
+    const frame = window.requestAnimationFrame(() =>
+      setFields((current) => ({
+        ...current,
+        asunto: asunto && contact.subjects.includes(asunto) ? asunto : current.asunto,
+        mensaje: mensaje ? mensaje.trim().slice(0, 400) : current.mensaje,
+      })),
+    );
+    return () => window.cancelAnimationFrame(frame);
   }, []);
+
+  const markStarted = () => {
+    if (started.current) return;
+    started.current = true;
+    trackContactFormStarted(projectOf(fields.asunto));
+  };
 
   const update = (event) => {
     const { name, value, type, checked } = event.target;
@@ -60,7 +84,7 @@ export default function ContactForm({ defaultSubject }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (status === 'sending') return;
+    if (status === 'sending' || inFlight.current) return;
 
     // Honeypot: los bots completan el campo oculto. Se simula éxito y no se envía nada.
     if (honeypot) {
@@ -71,6 +95,7 @@ export default function ContactForm({ defaultSubject }) {
     const nextErrors = validate(fields);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
+      trackContactFormError(projectOf(fields.asunto), 'validation');
       const firstInvalid = event.currentTarget.elements.namedItem(Object.keys(nextErrors)[0]);
       firstInvalid?.focus();
       return;
@@ -84,10 +109,16 @@ export default function ContactForm({ defaultSubject }) {
     };
 
     if (!USES_ENDPOINT) {
+      trackContactFormError(projectOf(fields.asunto), 'unconfigured');
       setStatus('unconfigured');
       return;
     }
 
+    // El mismo ID viaja en cada reintento de este envío; el backend lo usa para no duplicar la fila.
+    if (!submissionId.current) submissionId.current = newSubmissionId();
+    const { utm, referrerHost } = getAttribution();
+
+    inFlight.current = true;
     setStatus('sending');
     try {
       const response = await fetch(contact.formEndpoint, {
@@ -95,6 +126,9 @@ export default function ContactForm({ defaultSubject }) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           ...payload,
+          submissionId: submissionId.current,
+          utm,
+          referrerHost,
           website: honeypot,
           elapsedMs: Date.now() - startedAt.current,
           minFillMs: MIN_FILL_MS,
@@ -102,16 +136,20 @@ export default function ContactForm({ defaultSubject }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.ok === false) throw new Error(data.error || `HTTP ${response.status}`);
-      trackFormSubmit('endpoint');
+      trackContactFormSubmitted(projectOf(payload.asunto));
       setStatus('sent');
       setFields(initialFields);
-    } catch {
+      submissionId.current = ''; // la próxima consulta es otro envío
+    } catch (error) {
+      trackContactFormError(projectOf(payload.asunto), error instanceof TypeError ? 'network' : 'server');
       setStatus('error');
+    } finally {
+      inFlight.current = false;
     }
   }
 
   return (
-    <form className="contact-form reveal" onSubmit={handleSubmit} noValidate>
+    <form className="contact-form reveal" onSubmit={handleSubmit} onFocusCapture={markStarted} noValidate>
       <div className="field-row">
         <div className={`field ${errors.nombre ? 'is-invalid' : ''}`}>
           <label htmlFor="contact-nombre">{form.name.label}</label>
