@@ -129,6 +129,7 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
   const unavailable = !contact.leadsEndpoint;
 
   const panelRef = useRef(null);
+  const plateRef = useRef(null);
   const direction = useRef(1);
   const animating = useRef(false);
   const advanceTimer = useRef(0);
@@ -182,6 +183,37 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
       { duration: 480, easing: EASE_OUT },
     );
   }, [stepId]);
+
+  // Mobile: la franja fotográfica ocupa el alto que deja libre cada etapa y se pliega con el teclado.
+  // Ese alto lo resuelve el layout (flex); acá solo se anima el cambio (FLIP) para que no salte.
+  useEffect(() => {
+    const plate = plateRef.current;
+    if (!plate || typeof ResizeObserver === 'undefined') return undefined;
+    const mobile = window.matchMedia('(max-width: 759px)');
+    let last = plate.offsetHeight;
+    let animation = null;
+    const observer = new ResizeObserver(() => {
+      if (animation) return;
+      const height = plate.offsetHeight;
+      if (!mobile.matches || prefersReducedMotion() || !last || !height || Math.abs(height - last) < 4) {
+        last = height;
+        return;
+      }
+      const frame = (value) => ({ flex: `0 0 ${value}px`, minHeight: '0px', maxHeight: 'none' });
+      animation = plate.animate([frame(last), frame(height)], { duration: 420, easing: EASE_OUT });
+      last = height;
+      const done = () => {
+        animation = null;
+      };
+      animation.onfinish = done;
+      animation.oncancel = done;
+    });
+    observer.observe(plate);
+    return () => {
+      observer.disconnect();
+      animation?.cancel();
+    };
+  }, []);
 
   const go = useCallback((target, dir) => {
     if (animating.current) return;
@@ -412,7 +444,7 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
   const media = lead.media[mediaKey];
 
   const plate = (
-    <aside className="interest-plate" aria-hidden="true">
+    <aside className="interest-plate" ref={plateRef} aria-hidden="true">
       {seenMedia.map((key) => {
         const item = lead.media[key];
         return (

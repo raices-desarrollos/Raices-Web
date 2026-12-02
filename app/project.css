@@ -1233,7 +1233,7 @@
 /* --------------------------------------------------------------------------
    Registro de interés conversacional (`InterestDialog` + `InterestFlow`) · dirección «Lámina».
    Escritorio: lámina partida — placa con renders del proyecto + columna editorial. Mobile: pantalla
-   completa, respuestas ancladas abajo (pulgar) y acción fija. Las opciones son filas de índice con
+   completa con la lámina como franja fotográfica de cabecera (alto flexible) y acción fija abajo. Las opciones son filas de índice con
    filete, no botones. Transiciones entre etapas: Web Animations API (InterestFlow).
    -------------------------------------------------------------------------- */
 
@@ -2002,17 +2002,76 @@
     display: contents;
   }
 
-  .interest-head {
+  /* La lámina es la cabecera: una franja fotográfica a sangre con el logo del proyecto. Absorbe
+     todo el alto que la etapa no usa (más imagen cuando hay pocas respuestas, menos cuando hay
+     muchas) y se pliega a una banda de 52px mientras el teclado está abierto. El cambio de alto
+     lo anima InterestFlow (FLIP). */
+  .interest-plate {
     order: 1;
+    flex: 1000 1 0;
+    min-height: 112px;
+    max-height: calc(var(--interest-vh, 100dvh) * 0.46);
+    container-type: size;
+  }
+
+  .interest-layer[data-keyboard] .interest-plate {
+    flex: 0 0 calc(52px + env(safe-area-inset-top));
+    min-height: 0;
+  }
+
+  .interest-plate::after {
+    background:
+      linear-gradient(to bottom, rgba(16, 18, 16, 0.72), rgba(16, 18, 16, 0.3) 56px, rgba(16, 18, 16, 0) 104px),
+      linear-gradient(to top, rgba(16, 18, 16, 0.82), rgba(16, 18, 16, 0.36) 44px, rgba(16, 18, 16, 0) 92px);
+  }
+
+  /* Volver, avance y cerrar van sobre la fotografía, en Lino. */
+  .interest-head {
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    left: 0;
+    right: 0;
     display: grid;
     grid-template-columns: 44px 1fr 44px;
+    align-items: center;
     gap: 0;
-    padding: calc(6px + env(safe-area-inset-top)) 8px 2px 14px;
+    padding: calc(4px + env(safe-area-inset-top)) 8px 0;
+    color: #f0ede6;
+  }
+
+  .interest-head .interest-back,
+  .interest-head .interest-close,
+  .interest-head .interest-count {
+    color: #f0ede6;
+  }
+
+  .interest-head .interest-count {
+    text-shadow: 0 1px 8px rgba(16, 18, 16, 0.6);
+  }
+
+  .interest-head .interest-count em {
+    color: rgba(240, 237, 230, 0.78);
+  }
+
+  .interest-head .interest-ticks i {
+    background: rgba(240, 237, 230, 0.36);
+  }
+
+  .interest-head .interest-ticks i.is-done {
+    background: #f0ede6;
+  }
+
+  .interest-head .interest-back:focus-visible,
+  .interest-head .interest-close:focus-visible {
+    outline-color: #f0ede6;
+    outline-offset: -4px;
   }
 
   .interest-back {
     width: 44px;
     min-height: 44px;
+    justify-content: center;
   }
 
   .interest-back span {
@@ -2028,29 +2087,25 @@
     height: 44px;
   }
 
-  /* La placa pasa a ser una franja; solo acompaña cuando hay lugar (ni teclado ni pantallas bajas). */
-  .interest-plate {
-    order: 2;
-    /* Absorbe la altura libre: en pantallas altas la imagen crece en lugar de dejar un hueco. */
-    flex: 3 1 104px;
-    min-height: 96px;
-    max-height: 250px;
-    margin: 8px 20px 0;
-  }
-
-  .interest-flow[data-kind='text'] .interest-plate,
-  .interest-layer[data-keyboard] .interest-plate {
-    display: none;
-  }
-
+  /* Pie de la franja: logo a la izquierda, epígrafe y nota a la derecha. */
   .interest-plate-logo {
-    top: 14px;
-    left: 16px;
-    width: 72px;
+    top: auto;
+    bottom: 14px;
+    left: 20px;
+    width: 78px;
+    transition: opacity 240ms var(--ease-std);
+  }
+
+  .interest-plate-caption,
+  .interest-plate-note {
+    left: auto;
+    right: 20px;
+    text-align: right;
+    transition: opacity 240ms var(--ease-std);
   }
 
   .interest-plate-caption {
-    left: 16px;
+    bottom: 27px;
     font-size: 10px;
   }
 
@@ -2058,26 +2113,55 @@
     display: none;
   }
 
-  .interest-plate-caption {
-    bottom: 31px;
-  }
-
   /* En la franja la nota vuelve a ser horizontal, bajo el epígrafe. */
   .interest-plate-note {
     display: block;
-    left: 16px;
-    right: auto;
-    bottom: 12px;
+    bottom: 13px;
     font-size: 8px;
     writing-mode: horizontal-tb;
     transform: none;
     white-space: nowrap;
   }
 
+  /* Franja baja: queda el logo. Plegada (teclado): solo los controles sobre la imagen. */
+  @container (max-height: 126px) {
+    .interest-plate-caption,
+    .interest-plate-note {
+      opacity: 0;
+    }
+  }
+
+  /* Franja angosta: la nota larga chocaría con el logo; pasa a una línea propia, al pie. */
+  @container (max-width: 379px) and (min-height: 127px) {
+    .interest-plate-note {
+      left: 20px;
+      right: auto;
+      bottom: 10px;
+    }
+
+    .interest-plate-logo {
+      bottom: 28px;
+    }
+
+    .interest-plate-caption {
+      bottom: 30px;
+    }
+  }
+
+  @container (max-height: 84px) {
+    .interest-plate-logo {
+      opacity: 0;
+    }
+  }
+
+  .interest-flow {
+    position: relative;
+  }
+
   .interest-stage {
-    order: 3;
+    order: 2;
     flex: 1 1 auto;
-    padding: 16px 20px 0;
+    padding: 22px 20px 0;
   }
 
   .interest-stage::before,
@@ -2100,22 +2184,34 @@
     font-size: 26px;
   }
 
-  /* Las respuestas se apoyan abajo, al alcance del pulgar; los campos quedan arriba, sobre el teclado. */
-  .interest-flow[data-kind='choice'] .interest-body {
-    margin-top: auto;
-    padding-top: 22px;
+  /* Pregunta y respuestas forman un solo bloque, debajo de la franja; la acción queda abajo. */
+  .interest-body {
+    margin-top: 20px;
+  }
+
+  .interest-hint {
+    line-height: 1.5;
   }
 
   .interest-rows {
     margin-inline: -20px;
   }
 
+  /* Opciones cortas (origen): dos columnas, como en escritorio; la mitad de alto, más imagen. */
   .interest-rows-pair {
-    grid-template-columns: 1fr;
+    column-gap: 0;
   }
 
-  .interest-rows-pair .interest-row:nth-child(2) {
-    border-top: 0;
+  .interest-rows-pair .interest-row {
+    padding-inline: 20px 12px;
+  }
+
+  .interest-rows-pair .interest-row-label {
+    font-size: 17px;
+  }
+
+  .interest-rows-pair .interest-row-mark[data-kind='arrow'] {
+    display: none;
   }
 
   .interest-row {
@@ -2124,7 +2220,7 @@
   }
 
   .interest-rows-pair .interest-row {
-    min-height: 52px;
+    min-height: 56px;
   }
 
   .interest-rows .interest-field-error {
@@ -2140,7 +2236,7 @@
     bottom: 0;
     z-index: 2;
     max-width: none;
-    margin-top: 0;
+    margin-top: auto;
     padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
     background: var(--bg);
   }
@@ -2171,20 +2267,113 @@
   }
 }
 
-/* Mobile bajo (iPhone SE, horizontal): sin franja y filas compactas. */
-@media (max-width: 759px) and (max-height: 700px) {
-  .interest-flow:not([data-kind='message']) .interest-plate {
+/* Teclado abierto (mobile): lo que importa es el campo y el botón. La pregunta se compacta y la
+   franja queda plegada; al cerrar el teclado vuelve la composición completa. */
+@media (max-width: 759px) {
+  .interest-layer[data-keyboard] .interest-stage {
+    padding-top: 14px;
+    scroll-padding-bottom: 84px;
+  }
+
+  .interest-layer[data-keyboard] .interest-eyebrow,
+  .interest-layer[data-keyboard] .interest-hint {
     display: none;
   }
 
+  .interest-layer[data-keyboard] .interest-title {
+    margin-bottom: 0;
+    font-size: 20px;
+  }
+
+  .interest-layer[data-keyboard] .interest-body {
+    margin-top: 14px;
+  }
+
+  .interest-layer[data-keyboard] .interest-field {
+    margin-bottom: 14px;
+  }
+
+  .interest-layer[data-keyboard] .interest-field input {
+    padding-block: 4px 8px;
+    font-size: 21px;
+  }
+
+  .interest-layer[data-keyboard] .interest-foot {
+    padding-block: 8px;
+  }
+}
+
+@media (max-width: 349px) {
+  .interest-rows-pair .interest-row-label {
+    font-size: 16px;
+  }
+}
+
+/* iPhone estándar en Safari (barras visibles): filas apenas más bajas para darle alto a la franja. */
+@media (max-width: 759px) and (max-height: 700px) {
   .interest-row {
-    min-height: 50px;
+    min-height: 54px;
   }
 
   .interest-rows-pair .interest-row {
-    min-height: 46px;
+    min-height: 52px;
+  }
+}
+
+/* Mobile de poca altura (iPhone SE, Safari con barras): franja más baja y ritmo compacto. */
+@media (max-width: 759px) and (max-height: 620px) {
+  .interest-plate {
+    min-height: 88px;
   }
 
+  .interest-plate-logo {
+    width: 70px;
+  }
+
+  .interest-stage {
+    padding-top: 16px;
+  }
+
+  .interest-eyebrow {
+    margin-bottom: 8px;
+  }
+
+  .interest-title {
+    margin-bottom: 6px;
+    font-size: 23px;
+  }
+
+  .interest-body {
+    margin-top: 14px;
+  }
+
+  .interest-row {
+    min-height: 46px;
+    padding-block: 6px;
+  }
+
+  .interest-rows-pair .interest-row {
+    min-height: 48px;
+  }
+
+  .interest-row.is-mark-first {
+    padding-block: 10px;
+  }
+
+  .interest-row-sub {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .interest-privacy {
+    margin-top: 8px;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+
+  .interest-foot {
+    padding-block: 10px calc(10px + env(safe-area-inset-bottom));
+  }
 }
 
 /* En táctil el :hover queda «pegado» tras el toque y el botón seguía en Musgo en la etapa
