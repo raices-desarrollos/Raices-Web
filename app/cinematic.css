@@ -133,8 +133,11 @@ html[data-intro='done'] .logo-intro {
    Transición de página · M13 (solo entrada)
    -------------------------------------------------------------------------- */
 
+/* `backwards` (no `both`): con `forwards` el transform de la animación sigue aplicado después de
+   terminar y convierte a <main> en el bloque contenedor de todo lo `position: fixed` que tenga
+   adentro (p. ej. el modal del registro de interés), que dejaría de anclarse a la ventana. */
 .page-enter {
-  animation: pageEnter var(--dur-page) var(--ease-out) both;
+  animation: pageEnter var(--dur-page) var(--ease-out) backwards;
 }
 
 @keyframes pageEnter {
@@ -990,6 +993,42 @@ html[data-intro='playing'] .cine-hero .hero-anim {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: clamp(28px, 4vw, 64px);
   align-items: center;
+}
+
+/* Acciones de la tarjeta: principal («Descubrir») + secundaria («Quiero recibir novedades»).
+   Mismo alto, tipografía y relleno; la secundaria baja de jerarquía solo por borde y color. */
+.project-card-copy {
+  container-type: inline-size;
+}
+
+.project-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.project-card-actions .button {
+  padding-inline: 20px;
+}
+
+.button-secondary {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+/* Si la columna no alcanza para los dos en línea, se apilan con el mismo ancho;
+   en columnas angostas (mobile) ocupan todo el ancho. */
+@container (max-width: 529px) {
+  .project-card-actions {
+    display: grid;
+    width: fit-content;
+  }
+}
+
+@container (max-width: 420px) {
+  .project-card-actions {
+    width: 100%;
+  }
 }
 
 .project-card-media {

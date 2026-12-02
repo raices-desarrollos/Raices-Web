@@ -13,3 +13,8 @@ tmp-qa/
 
 # Capturas y videos de QA (pesados)
 /docs/qa/
+
+# Credenciales: nunca versionar claves de cuentas de servicio
+/secrets/
+*service-account*.json
+*-credentials*.json

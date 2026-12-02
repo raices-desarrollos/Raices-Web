@@ -42,6 +42,11 @@ export const routes = {
   project: (slug: string) => `/proyectos/${slug}`,
   about: '/nosotros',
   contact: '/contacto',
+  privacy: '/privacidad',
+  /** Enlace corto y permanente a la carpeta de venta de un proyecto: /{alias}/brochure. */
+  brochure: (alias: string) => `/${alias}/brochure`,
+  /** Pantalla de registro de interés de un proyecto: /{alias}/registro (ej. /ceibo/registro). */
+  interest: (alias: string) => `/${alias}/registro`,
 } as const;
 
 export const navItems = [
