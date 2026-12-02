@@ -91,6 +91,14 @@
   object-position: 50% 30%;
 }
 
+/* 15 % más cerca del edificio: el recorte de la cortina termina en 1, no en este encuadre. */
+.pj-hero-media.img-curtain img,
+.pj-hero-media.img-curtain.is-visible img,
+.pj-hero-media.img-curtain.is-visible:hover img {
+  transform: scale(1.15);
+  transform-origin: 50% 40%;
+}
+
 .pj-hero-veil {
   position: absolute;
   inset: 0;
@@ -919,6 +927,7 @@
 
 .project-mark-heading {
   display: block;
+  max-width: none;
   margin: 0;
   font: inherit;
   letter-spacing: normal;
@@ -962,9 +971,21 @@
 }
 
 @media (max-width: 759px) {
+  .pj-hero-title {
+    font-size: var(--fs-h1);
+  }
+
   .project-mark-address {
     margin-top: 18px;
     letter-spacing: 0.28em;
+  }
+
+  /* La dirección larga de la Home («Vidal 3849 · Saavedra, Buenos Aires») entra en una línea;
+     si no entra, se parte en dos mitades parejas y no deja una palabra suelta. */
+  .featured-mark .project-mark-address {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-wrap: balance;
   }
 
   .project-mark-line {

@@ -4,7 +4,10 @@ import { asset, partners, routes } from './shared';
 /** Alias corto del proyecto en enlaces compartibles: /ceibo/brochure y /ceibo/registro. */
 const CEIBO_ALIAS = 'ceibo';
 
-const renderNote = 'Material comercial. Renders de referencia.';
+/** Sin nota en los renders de la página del proyecto (decisión del pulido final). */
+const renderNote = '';
+/** Nota de la lámina del registro de interés: ahí sí se identifica el material comercial. */
+const plateNote = 'Material comercial. Renders de referencia.';
 const referenceNote = 'Imagen de referencia';
 
 /**
@@ -41,6 +44,8 @@ const facadeClose = {
     // La versión reducida de este render es de 828 px: con el 800 por defecto el `srcSet` daba 404.
     828,
   ),
+  /** Este render tiene su derivado en 828 px, no en 800: sin esto la banda pedía un archivo inexistente. */
+  srcSet: `${asset('/assets/images/imagen_fachada_cerca_v0-828.webp')} 828w, ${asset('/assets/images/imagen_fachada_cerca_v0.webp')} 1312w`,
   note: renderNote,
   position: '50% 58%',
 } as const;
@@ -77,12 +82,22 @@ const sum = {
   note: renderNote,
 } as const;
 
-const hall = {
+const hallGarden = {
   ...ceiboShot(
-    'imagen_hall_v0',
+    'imagen_hall_v1',
     1600,
     1600,
-    'Hall de acceso de Ceibo Vidal, con revestimiento de madera, sillones y jardín interior junto a la escalera',
+    'Hall de Ceibo Vidal con jardín interior, sillón y escalera al fondo',
+  ),
+  note: renderNote,
+} as const;
+
+const hallEntrance = {
+  ...ceiboShot(
+    'imagen_hall_back_v1',
+    1448,
+    1086,
+    'Hall de Ceibo Vidal visto hacia el acceso, con la columna y el patio exterior',
   ),
   note: renderNote,
 } as const;
@@ -242,6 +257,8 @@ export const ceiboVidalContent = {
       { ...facade, caption: 'Fachada sobre Vidal', note: renderNote },
       { ...terrace, caption: 'Terraza común', note: referenceNote },
       { ...sum, caption: 'SUM', note: renderNote },
+      { ...hallGarden, caption: 'Hall', note: renderNote },
+      { ...hallEntrance, caption: 'Acceso', note: renderNote },
     ],
   },
   /**
@@ -254,8 +271,9 @@ export const ceiboVidalContent = {
     { order: 1, title: 'Fachada', ...facade },
     { order: 2, title: 'SUM', ...sum },
     { order: 3, title: 'Terraza', ...terrace },
-    { order: 4, title: 'Hall', ...hall },
-    { order: 5, title: 'Balcones', ...facadeZoom },
+    { order: 4, title: 'Hall', ...hallGarden },
+    { order: 5, title: 'Acceso', ...hallEntrance },
+    { order: 6, title: 'Balcones', ...facadeZoom },
   ],
   green: {
     sectionLabel: 'Aire libre',
@@ -444,11 +462,11 @@ export const ceiboVidalContent = {
       balconies: { ...facadeZoom, caption: 'Balcones', position: '50% 38%' },
       interior: { ...renderMono, caption: 'Interior ilustrativo', note: 'Render ilustrativo de referencia', position: '42% 50%' },
       parking: { ...parking, caption: 'Cocheras', position: '70% 50%' },
-      access: { ...facadeClose, caption: 'Acceso', position: '34% 60%' },
+      access: { ...facadeClose, caption: 'Acceso', note: plateNote, position: '34% 60%' },
       terrace: { ...terrace, caption: 'Terraza común', position: '50% 78%' },
-      hall: { ...hall, caption: 'Hall', position: '72% 60%' },
-      sum: { ...sum, caption: 'SUM' },
-      facade: { ...facade, caption: 'Fachada sobre Vidal', position: '50% 42%' },
+      hall: { ...hallGarden, caption: 'Hall', note: plateNote, position: '72% 60%' },
+      sum: { ...sum, caption: 'SUM', note: plateNote },
+      facade: { ...facade, caption: 'Fachada sobre Vidal', note: plateNote, position: '50% 42%' },
     },
     steps: {
       typologies: 'balconies',
