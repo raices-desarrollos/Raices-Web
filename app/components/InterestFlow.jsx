@@ -325,7 +325,8 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
         body: JSON.stringify({
           project: lead.project,
           submissionId: submissionId.current,
-          name: answers.name.trim(),
+          // El nombre se normaliza recién al enviar (nunca mientras se escribe): sin espacios dobles ni en los bordes.
+          name: answers.name.trim().replace(/\s+/g, ' '),
           email: answers.email.trim(),
           phone: answers.phone.trim(),
           typologies: answers.typologies,

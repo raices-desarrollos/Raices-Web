@@ -47,6 +47,8 @@ export const routes = {
   brochure: (alias: string) => `/${alias}/brochure`,
   /** Pantalla de registro de interés de un proyecto: /{alias}/registro (ej. /ceibo/registro). */
   interest: (alias: string) => `/${alias}/registro`,
+  /** Enlace comercial corto del registro (WhatsApp): /{alias}/interes redirige a /{alias}/registro con UTM. */
+  interestShort: (alias: string) => `/${alias}/interes`,
 } as const;
 
 export const navItems = [
