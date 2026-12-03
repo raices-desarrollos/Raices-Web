@@ -465,7 +465,7 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
         <span key={mediaKey}>{media.caption}</span>
         <span>{lead.mark.address}</span>
       </p>
-      <p className="interest-plate-note">{media.note}</p>
+      {/* La lámina no muestra la leyenda secundaria (nota de render). El título y la dirección quedan. */}
     </aside>
   );
 
