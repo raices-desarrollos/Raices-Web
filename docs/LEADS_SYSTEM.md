@@ -191,7 +191,7 @@ No se implementó un CRM relacional ni una tabla de contactos: sería complejida
 
    Estos secrets los usan **los dos formularios**: con ellos cargados, el contacto empieza a registrar también en la planilla.
 6. **Desplegar** el worker: `wrangler deploy --name raices-contact functions/contact-worker.js`. Debe tener también `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` y `ALLOWED_ORIGIN` (ver `functions/README.md`).
-7. **Frontend**: `NEXT_PUBLIC_FORM_ENDPOINT` = URL del worker (contacto: la raíz; registro: `…/leads`). Declararla en el workflow de GitHub Actions o como variable del repositorio (hoy `deploy.yml` solo define `NEXT_PUBLIC_BASE_PATH` y la del brochure).
+7. **Frontend**: `NEXT_PUBLIC_FORM_ENDPOINT` = URL del worker (contacto: la raíz; registro: `…/leads`). Declararla en el workflow de GitHub Actions o como variable del repositorio (hoy `deploy.yml` define `NEXT_PUBLIC_BASE_PATH`, la del brochure y la de precios).
 8. **Probar** con datos inventados (sección 11) y borrar las filas de prueba.
 
 ## 7. Variables de entorno
@@ -201,6 +201,7 @@ No se implementó un CRM relacional ni una tabla de contactos: sería complejida
 | `NEXT_PUBLIC_FORM_ENDPOINT` | Build del sitio | Sí | URL del worker. Contacto: `{URL}`; registro: `{URL}/leads` |
 | `NEXT_PUBLIC_LEADS_ENDPOINT` | Build del sitio | No | Endpoint alternativo para el registro de interés |
 | `NEXT_PUBLIC_CEIBO_VIDAL_BROCHURE_URL` | Build del sitio | Sí | Destino de `/ceibo/brochure` (archivo público de Drive) |
+| `NEXT_PUBLIC_CEIBO_VIDAL_PRICES_URL` | Build del sitio | Sí | Destino de `/ceibo/precios` (ChatGPT Site, https) |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_SHEET_ID` | Secrets del worker | Para el registro. Opcionales para el contacto | Escritura en Sheets |
 | `GOOGLE_SHEET_TAB` | Secret del worker | No | Pestaña (por defecto `LEADS`) |
 | `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` | Secrets del worker | Sí para el contacto | Email del formulario de contacto |
@@ -218,6 +219,7 @@ Registro (WhatsApp, enlace largo):     https://www.raices.dev/ceibo/registro/?ut
 Registro (Instagram): https://www.raices.dev/ceibo/registro/?utm_source=instagram&utm_medium=social&utm_campaign=ceibo_vidal
 Presentación:         https://www.raices.dev/proyectos/ceibo-vidal/?utm_source=instagram&utm_medium=social&utm_campaign=ceibo_vidal
 Carpeta de venta:     https://www.raices.dev/ceibo/brochure
+Precios y disponibilidad: https://www.raices.dev/ceibo/precios
 ```
 
 **`/ceibo/interes` (enlace corto para WhatsApp).** Redirige a `/ceibo/registro/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal`, así que la atribución llega a las columnas UTM de la hoja igual que con el enlace largo. Implementación: `app/[alias]/interes/page.jsx` (se genera para todo proyecto con `lead.shortLink`; UTM definidos en `app/content/ceibo-vidal.ts`). Como el sitio es `output: 'export'`, no hay redirección de servidor: un script en línea ejecuta `location.replace` antes de hidratar (sin pantalla intermedia ni entrada extra en el historial; sin JavaScript, un enlace «Registrar mi interés»). Los UTM del enlace corto son los valores por defecto: si se agrega `?utm_content=nombre` (por ejemplo para distinguir quién envía), se suma o reemplaza el valor correspondiente. La vista previa de WhatsApp sale de las etiquetas Open Graph de esta misma página (título e imagen del registro); `noindex`. `/ceibo/registro` no cambia. Para otras campañas (Instagram, etc.) se usa el enlace largo.
@@ -233,6 +235,16 @@ Otras campañas: cambiar `utm_source`/`utm_medium`/`utm_campaign` (y opcionalmen
 - **Configuración:** `NEXT_PUBLIC_CEIBO_VIDAL_BROCHURE_URL` está en `.env.example`, en `.env.local` y en el paso de build de `.github/workflows/deploy.yml`. Es una variable de **build**: el destino queda escrito en `/ceibo/brochure` al publicar. Cambiar el *contenido* del PDF en Drive (misma versión del archivo, mismo ID) se ve de inmediato y **sin redeploy**; cambiar a *otro* archivo de Drive (otro ID) sí requiere actualizar la variable y volver a publicar.
 - **Limitación honesta:** GitHub Pages no puede emitir un HTTP 302; es una redirección del lado del cliente (ningún navegador la cachea como 301). La vista previa de WhatsApp/Instagram funciona. Para un 302 real, usar una *Redirect Rule* de Cloudflare.
 
+### Precios y disponibilidad (acceso libre)
+
+- `https://www.raices.dev/ceibo/precios` (con o sin barra final) es una página estática (`app/[alias]/precios`) que emite `prices_opened` y redirige con `location.replace` al destino configurado. No replica la lista: el sitio externo sigue siendo la fuente.
+- El script va en el `<head>` del layout y corre antes del primer pintado, así no aparece una pantalla intermedia. `PricesRedirect` repite la navegación solo si ese script no llegó a salir, sin volver a emitir el evento.
+- **El destino no sale de la URL ni de parámetros**: solo de `NEXT_PUBLIC_CEIBO_VIDAL_PRICES_URL`, que debe ser `https://` en `chatgpt.site` (si falta o el dominio no corresponde, el build falla). No hay redirección abierta.
+- **UTM.** Si la visita trae `utm_*` (por ejemplo `?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal`), se copian al destino. El resto de los parámetros no se reenvía. Un hash de la visita también se conserva.
+- **Un solo acceso desde el sitio:** el botón «Ver precios y disponibilidad» del hero de Ceibo Vidal apunta a `/ceibo/precios` y lo abre en otra pestaña (`entry.prices.href`), para no cerrar la página del proyecto. Quien entra directo (WhatsApp) es redirigido en la misma pestaña. El enlace usa `next/link`, así que respeta el prefijo `/Raices-Web` si se publica sin dominio propio.
+- **Configuración:** la variable está en `.env.example` y en el paso de build de `.github/workflows/deploy.yml`. Es de **build**: cambiar el destino exige rebuild. En Vercel hay que definirla en Production (y Preview, si se usan) antes de publicar.
+- **Vista previa.** `noindex`. Título e imagen Open Graph salen de esta página, para cuando el enlace se comparte por WhatsApp.
+
 ## 9. Analytics: segunda etapa (pendiente)
 
 **No hay proveedor instalado.** `app/lib/analytics.js` es el único punto de integración (`trackEvent` hoy no envía nada). Plan completo y pendiente en [`docs/ANALYTICS_PENDIENTE.md`](ANALYTICS_PENDIENTE.md). Eventos ya emitidos (solo códigos y slugs, **nunca** nombre, email, teléfono, mensaje ni autorizaciones):
@@ -245,6 +257,7 @@ Otras campañas: cambiar `utm_source`/`utm_medium`/`utm_campaign` (y opcionalmen
 | `interest_step` | Etapa del registro conversacional: `step` (`typologies`, `purpose`, `heardFrom`, `name`, `contact`, `consents`, `thanks`) y `action` (`viewed` / `completed`). Nunca la respuesta |
 | `interest_form_closed` | Se cerró el registro sin enviar; `step` = etapa donde estaba (abandono) |
 | `brochure_opened` | Se abre `/ceibo/brochure` (acceso al enlace, no descarga ni lectura) |
+| `prices_opened` | Se abre `/ceibo/precios` (acceso al enlace, no una consulta ni una reserva) |
 | `whatsapp_clicked` | Clic en cualquier enlace a WhatsApp (`source`) |
 
 Los dos embudos tienen eventos propios y no se mezclan, de modo que más adelante se podrán medir por separado. El evento anterior `lead_form_*` pasó a `interest_form_*` y `contact_form_submit` a `contact_form_submitted` (nunca tuvieron proveedor, así que no hay datos históricos).
@@ -277,7 +290,7 @@ Los dos embudos tienen eventos propios y no se mezclan, de modo que más adelant
 1. `functions/leads/catalog.js` → nueva entrada en `PROJECTS` (`name`, `idPrefix` único, `contactSubject` = texto del selector «Motivo», `typologies`).
 2. `app/content/contact.ts` → agregar el motivo en `subjects`.
 3. `app/content/<proyecto>.ts` → bloques `lead` (con `alias`, `href: routes.interest(alias)`, `invite`, `seo`, textos y tipologías), `contact` y `brochure`.
-4. Registrarlo en `app/content/projects.ts`. La página del proyecto y las rutas `/{alias}/registro` y `/{alias}/brochure` se generan solas. Redeploy del worker y del sitio.
+4. Registrarlo en `app/content/projects.ts`. La página del proyecto y las rutas `/{alias}/registro`, `/{alias}/brochure` y, si tiene `prices`, `/{alias}/precios` se generan solas. Redeploy del worker y del sitio.
 
 ## 14. Pendientes
 

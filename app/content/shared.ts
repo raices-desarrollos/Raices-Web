@@ -45,6 +45,8 @@ export const routes = {
   privacy: '/privacidad',
   /** Enlace corto y permanente a la carpeta de venta de un proyecto: /{alias}/brochure. */
   brochure: (alias: string) => `/${alias}/brochure`,
+  /** Enlace corto y permanente a precios y disponibilidad: /{alias}/precios. */
+  prices: (alias: string) => `/${alias}/precios`,
   /** Pantalla de registro de interés de un proyecto: /{alias}/registro (ej. /ceibo/registro). */
   interest: (alias: string) => `/${alias}/registro`,
   /** Enlace comercial corto del registro (WhatsApp): /{alias}/interes redirige a /{alias}/registro con UTM. */

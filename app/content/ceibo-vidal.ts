@@ -1,7 +1,8 @@
 import { resolveBrochureDestination } from './brochure';
+import { resolvePricesDestination } from './prices';
 import { asset, partners, routes } from './shared';
 
-/** Alias corto del proyecto en enlaces compartibles: /ceibo/brochure y /ceibo/registro. */
+/** Alias corto del proyecto en enlaces compartibles: /ceibo/brochure, /ceibo/precios y /ceibo/registro. */
 const CEIBO_ALIAS = 'ceibo';
 
 /** Sin nota en los renders de la página del proyecto (decisión del pulido final). */
@@ -199,6 +200,18 @@ export const ceiboVidalContent = {
       process.env.NEXT_PUBLIC_CEIBO_VIDAL_BROCHURE_URL,
       asset('/downloads/Ceibo-Vidal-Brochure.pdf'),
     ),
+  },
+  /**
+   * Lista de precios y disponibilidad. El hero apunta a `href` (/ceibo/precios), que redirige a
+   * `destination`. El sitio externo sigue siendo la fuente comercial: acá no se replica.
+   */
+  prices: {
+    label: 'Ver precios y disponibilidad',
+    /** Alias corto: raices.dev/ceibo/precios. Es el enlace que se comparte; no cambia nunca. */
+    alias: CEIBO_ALIAS,
+    href: routes.prices(CEIBO_ALIAS),
+    /** Destino actual. NEXT_PUBLIC_CEIBO_VIDAL_PRICES_URL (https de un ChatGPT Site). */
+    destination: resolvePricesDestination(process.env.NEXT_PUBLIC_CEIBO_VIDAL_PRICES_URL),
   },
   intro: {
     label: 'Síntesis del proyecto',

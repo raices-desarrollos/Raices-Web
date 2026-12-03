@@ -3,7 +3,9 @@ import { Montserrat } from 'next/font/google';
 import './globals.css';
 import './cinematic.css';
 import './project.css';
+import { projects } from '@/content/projects';
 import { BASE, SITE_URL, brand, seo, ui } from '@/content/shared';
+import { pricesRedirectHeadScript } from './lib/prices-redirect';
 import LogoIntro from './components/LogoIntro';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -84,6 +86,21 @@ export const viewport = {
  */
 const introGate = `(function(){var d=document.documentElement;try{var b=${JSON.stringify(BASE)};var p=location.pathname.replace(/index\\.html$/,'').replace(/\\/+$/,'');var seen=sessionStorage.getItem('raices-intro-seen');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.dataset.intro=(p===b&&!seen&&!rm)?'playing':'seen';}catch(e){d.dataset.intro='seen';}})();`;
 
+/*
+ * /ceibo/precios redirige antes del primer pintado. En cualquier otra ruta el script
+ * vuelve enseguida. El proveedor de analytics, cuando exista, tiene que definir
+ * window.__raicesTrack en un script anterior a este.
+ */
+const pricesRedirect = pricesRedirectHeadScript(
+  projects
+    .filter((entry) => entry.prices?.alias && entry.prices.destination)
+    .map((entry) => ({
+      path: `${BASE}/${entry.prices.alias}/precios`,
+      destination: entry.prices.destination,
+      project: entry.slug,
+    })),
+);
+
 export default function RootLayout({ children }) {
   return (
     <html
@@ -93,6 +110,7 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introGate }} />
+        <script dangerouslySetInnerHTML={{ __html: pricesRedirect }} />
         {/* La intro usa el logo completo: se precarga para que no espere la descarga del PNG. */}
         <link rel="preload" as="image" href={brand.logos.full.src} fetchPriority="high" />
       </head>
