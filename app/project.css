@@ -1549,6 +1549,14 @@
   margin-top: 26px;
 }
 
+/* Siete renglones en escritorio, sin bajar el tamaño de la tipografía. En mobile se usa scroll. */
+@media (min-width: 760px) {
+  .interest-flow[data-step='typologies'] .interest-row {
+    min-height: 44px;
+    padding-block: 5px;
+  }
+}
+
 /* --- Filas de respuesta. --- */
 
 .interest-rows {
@@ -2104,8 +2112,9 @@
     transition: opacity 240ms var(--ease-std);
   }
 
+  /* Sin la leyenda secundaria, el título queda a la altura del logo. */
   .interest-plate-caption {
-    bottom: 27px;
+    bottom: 16px;
     font-size: 10px;
   }
 
@@ -2128,23 +2137,6 @@
     .interest-plate-caption,
     .interest-plate-note {
       opacity: 0;
-    }
-  }
-
-  /* Franja angosta: la nota larga chocaría con el logo; pasa a una línea propia, al pie. */
-  @container (max-width: 379px) and (min-height: 127px) {
-    .interest-plate-note {
-      left: 20px;
-      right: auto;
-      bottom: 10px;
-    }
-
-    .interest-plate-logo {
-      bottom: 28px;
-    }
-
-    .interest-plate-caption {
-      bottom: 30px;
     }
   }
 
@@ -2217,6 +2209,7 @@
   .interest-row {
     min-height: 58px;
     padding-inline: 20px;
+    scroll-margin-bottom: 92px;
   }
 
   .interest-rows-pair .interest-row {

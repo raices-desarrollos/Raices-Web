@@ -14,7 +14,8 @@ export const LIMITS = {
   message: 5000,
   utm: 100,
   host: 100,
-  typologies: 5,
+  /** Opciones concretas de un proyecto (seis en Ceibo Vidal, sin la excluyente). */
+  typologies: 8,
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -125,7 +126,10 @@ export function parseLeadInput(body) {
 
   const requested = Array.isArray(body.typologies) ? body.typologies.slice(0, LIMITS.typologies) : [];
   const typologyIds = [...new Set(requested.map(String))];
-  const validTypologies = typologyIds.filter((id) => Object.hasOwn(project.typologies, id));
+  const order = Object.keys(project.typologies);
+  const validTypologies = typologyIds
+    .filter((id) => Object.hasOwn(project.typologies, id))
+    .sort((a, b) => order.indexOf(a) - order.indexOf(b));
   if (validTypologies.length === 0 || validTypologies.length !== typologyIds.length) fields.typologies = "required";
 
   const purposeId = String(body.purpose ?? "");

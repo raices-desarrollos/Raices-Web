@@ -21,7 +21,7 @@ export const leadContent = {
       placeholder: '+54 9 11 …',
       invalid: 'Revisá el teléfono. Podés incluir el código de país (+54…).',
     },
-    typologies: { legend: '¿Qué tipo de unidad te interesa?', hint: 'Podés elegir más de una.', required: 'Elegí al menos una opción.' },
+    typologies: { legend: '¿Qué te interesa de Ceibo Vidal?', hint: 'Podés elegir más de una.', required: 'Elegí al menos una opción.' },
     purpose: {
       legend: '¿Estás buscando para vivir o como inversión?',
       options: [
@@ -64,7 +64,7 @@ export const leadContent = {
     enterHint: 'o Enter',
     progress: (current: number, total: number) => `Paso ${current} de ${total}`,
     steps: {
-      typologies: { label: 'Tipología', title: '¿Qué tipo de unidad te interesa?', hint: 'Elegí una o varias.' },
+      typologies: { label: 'Interés', title: '¿Qué te interesa de Ceibo Vidal?', hint: 'Elegí una o varias.' },
       purpose: { label: 'Finalidad', title: '¿Qué tenés en mente?', hint: 'Si todavía no lo sabés, también vale.' },
       heardFrom: { label: 'Origen', title: (project: string) => `¿Cómo conociste ${project}?`, hint: 'Nos ayuda a conocer cómo llegaste hasta nosotros.' },
       name: { label: 'Presentación', title: 'Nos gustaría conocerte.', hint: '¿Cómo te llamás?' },

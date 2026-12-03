@@ -70,7 +70,7 @@ test("guarda el lead con valores del catálogo, estado Nuevo y campos internos v
   assert.equal(lead.project, "Ceibo Vidal");
   assert.equal(lead.status, "Nuevo");
   assert.equal(lead.email, "prueba@example.com");
-  assert.equal(lead.typologies, "2 ambientes, Cochera");
+  assert.equal(lead.typologies, "2 ambientes, Cocheras");
   assert.equal(lead.purpose, "Inversión");
   assert.equal(lead.heardFrom, "Instagram");
   assert.equal(lead.channel, "instagram / social");
@@ -84,6 +84,36 @@ test("guarda el lead con valores del catálogo, estado Nuevo y campos internos v
   assert.match(lead.id, /^CV-[0-9A-F]{10}$/);
   assert.equal(leadToRow(lead).length, 26);
   assert.equal(deps.emails.length, 1);
+});
+
+test("acepta bauleras y terrazas privadas, solas o combinadas, y sigue aceptando el payload anterior", async () => {
+  const deps = memoryDeps();
+  const cases = [
+    [["baulera"], "Bauleras"],
+    [["terraza-privada"], "Terrazas privadas"],
+    [["baulera", "terraza-privada"], "Bauleras, Terrazas privadas"],
+    [["3-ambientes", "cochera", "terraza-privada"], "3 ambientes, Cocheras, Terrazas privadas"],
+    [["monoambiente", "2-ambientes", "3-ambientes", "cochera", "baulera", "terraza-privada"], "Monoambiente, 2 ambientes, 3 ambientes, Cocheras, Bauleras, Terrazas privadas"],
+    [["terraza-privada", "2-ambientes", "baulera"], "2 ambientes, Bauleras, Terrazas privadas"],
+    [["cochera"], "Cocheras"],
+    [["evaluando"], "Todavía estoy evaluando opciones"],
+  ];
+  for (const [typologies, expected] of cases) {
+    const res = await handleLeadRequest(request(payload({ typologies, projectConsent: true, raicesConsent: true })), ENV, deps);
+    assert.equal(res.status, 200, expected);
+    const lead = [...deps.rows.values()].at(-1);
+    assert.equal(lead.typologies, expected);
+    assert.equal(lead.projectConsent, "Sí");
+    assert.equal(lead.utm_source, "instagram");
+    assert.equal(leadToRow(lead).length, 26);
+  }
+  const repeated = payload({ typologies: ["baulera", "terraza-privada"] });
+  assert.equal((await handleLeadRequest(request(repeated), ENV, deps)).status, 200);
+  const before = deps.rows.size;
+  assert.equal((await handleLeadRequest(request(repeated), ENV, deps)).status, 200);
+  assert.equal(deps.rows.size, before);
+  const unknown = await handleLeadRequest(request(payload({ typologies: ["baulera", "desconocido"] })), ENV, deps);
+  assert.equal(unknown.status, 422);
 });
 
 test("el esquema tiene 26 columnas A–Z: las 23 originales en orden y las 3 nuevas al final", () => {
