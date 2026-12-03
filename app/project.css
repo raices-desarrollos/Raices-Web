@@ -56,9 +56,39 @@
 }
 
 .pj-hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
   margin-top: 36px;
   animation-duration: 700ms;
   animation-delay: 900ms;
+}
+
+/* La columna editorial no da para tres botones en una fila. La primaria queda sola;
+   las dos secundarias comparten la siguiente y bajan juntas si no entran. */
+.pj-hero-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.pj-hero-secondary .button {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.pj-hero-actions .external-icon {
+  flex: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.pj-hero-actions .button:hover .external-icon,
+.pj-hero-actions .button:focus-visible .external-icon {
+  transform: translate(2px, -2px);
 }
 
 .pj-hero-explore {
@@ -144,6 +174,12 @@
 
   .pj-hero-foot {
     padding-top: 36px;
+  }
+
+  .hero-actions.pj-hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .pj-hero-note {

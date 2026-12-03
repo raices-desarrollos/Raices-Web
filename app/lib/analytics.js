@@ -3,13 +3,20 @@
  * Hoy no envía nada: solo centraliza los eventos para que el resto del sitio
  * no dependa de ningún proveedor.
  *
- * Para activarlo, implementar el envío dentro de `trackEvent`. Por ejemplo:
- *   window.gtag?.('event', name, params);
- *   window.plausible?.(name, { props: params });
+ * Para activarlo, definir `window.__raicesTrack` antes de que el sitio hidrate
+ * (en `app/layout.jsx`, delante del script de /ceibo/precios) y usarlo dentro de
+ * `trackEvent`. Por ejemplo:
+ *   window.__raicesTrack = (name, params) => window.plausible?.(name, { props: params });
+ *
+ * /ceibo/precios navega antes de hidratar, así que llama a `window.__raicesTrack`
+ * desde ese script de `<head>`. El resto de los eventos pasa por `trackEvent`,
+ * que invoca el mismo hook. Hoy, si el hook no existe, no se envía nada.
  */
 export function trackEvent(name, params = {}) {
   if (typeof window === 'undefined') return;
-  // Sin proveedor configurado: no-op. Dejar este hook como único punto de integración.
+  if (typeof window.__raicesTrack === 'function') {
+    window.__raicesTrack(name, params);
+  }
   if (process.env.NODE_ENV !== 'production') {
     console.debug('[analytics]', name, params);
   }
@@ -47,6 +54,15 @@ export function trackContactFormError(project, reason) {
 /** Acceso al enlace de la carpeta de venta. No equivale a una descarga ni a una lectura del PDF. */
 export function trackBrochureOpened(project) {
   trackEvent('brochure_opened', { project });
+}
+
+/**
+ * Acceso al enlace de precios y disponibilidad. No equivale a una consulta ni a una reserva.
+ * En /ceibo/precios el script de `<head>` emite el mismo evento antes de hidratar; este helper
+ * cubre el reintento si esa redirección no llegó a salir.
+ */
+export function trackPricesOpened(project) {
+  trackEvent('prices_opened', { project });
 }
 
 /** Clic en una invitación a registrar interés. `source`: dónde estaba (p. ej. 'project-invite'). */

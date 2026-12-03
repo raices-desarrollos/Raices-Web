@@ -186,7 +186,7 @@ Idea de composición: **el texto apoyado sobre el plano de la vereda.** El edifi
 ### Hero de proyecto (`.pj-hero`)
 
 - Dos paneles de igual ancho (`1fr 1fr`, 100svh). Izquierda, sobre Carbón: `ProjectMark` (logo Ceibo 180px con `alt` = nombre, «Vidal 3849» debajo; sin kicker con el nombre), H1 `project.headline` con `RevealLines` en modo split (M PLUS U 300, `--fs-h1`, ancho máximo 11em), trazo Arena de 28 × 2px, lead, acciones y pie con cota `locationShort` («Saavedra, CABA»; la dirección ya figura bajo el logo). Derecha: la fachada vertical a sangre hasta el borde, con cortina (`.img-curtain`), `object-position: 50% 30%` y velo inferior que sostiene la nota de render. A 1440px cada panel mide 720px y la fachada se renderiza a 720px de ancho (nativo 682px: 1,06×).
-- Acciones: `WhatsAppLink source="project-hero"` relleno y “Explorar tipologías” en contorno (`.button-arrow`). Una sola acción rellena.
+- Acciones en tres niveles, alineadas a la izquierda y sin estirar al ancho de la columna. «Solicitar información» (`.button-fill`, único relleno, flecha →) ocupa la primera fila. Debajo, `.pj-hero-secondary` (flex, `flex-wrap`, gap 12px) junta «Ver carpeta de venta» (`.button` + `DownloadIcon` 14px) y «Ver precios y disponibilidad» (`.button` + `ArrowUpRightIcon` 12px, clase `.external-icon`, se desplaza 2px arriba a la derecha en hover). Si las dos no entran, la segunda baja completa: no se parten en una fila forzada. «Explorar tipologías» sigue como `.text-link.text-link-arrow`. Alto mínimo de botón 46px; en ≤759px no pasan a grilla de una columna a sangre (`.hero-actions.pj-hero-actions` mantiene el flex). Precios abre `/ceibo/precios` en otra pestaña.
 - Secuencia: kicker 200ms, líneas del H1 desde 280ms (+90ms por línea), trazo 700ms, lead 800ms, acciones 900ms, pie 1100ms (`heroIn`).
 - Mobile (< 900px): la fachada va arriba a `max(360px, 62svh)`, el texto debajo (logo 144px, H1 `clamp(32px, 9vw, 40px)`). Las acciones quedan bajo el primer pantallazo: ahí el WhatsApp flotante está visible desde el inicio (ver WhatsApp).
 
@@ -544,7 +544,7 @@ El favicon es el isotipo de Raíces Developers, no el de Ceibo Vidal.
 
 - **Hero (Home):** sustituido por el refinamiento final (ver «Hero (`.cine-hero`)» y decisiones 59–61): sin tarjeta, sin indicador Scroll ni isotipo inferior; contacto en `HeroBase`.
 - **Navbar:** logo 41 px (38 px con scroll, 32 px bajo 420 px); enlaces a `rgba(231,224,213,.94)` con velo superior en la Home sin scroll.
-- **Botones:** primario `.button-fill` (caliza/carbón), secundario `.button` (contorno `--line-strong`, también `.button-download` con `DownloadIcon`), terciario `.text-link.text-link-arrow` (flecha y subrayado animado en hover/foco, 44 px de alto táctil).
+- **Botones:** primario `.button-fill` (caliza/carbón), secundario `.button` (contorno `--line-strong`; carpeta con `DownloadIcon`, precios con `ArrowUpRightIcon`), terciario `.text-link.text-link-arrow` (flecha y subrayado animado en hover/foco, 44 px de alto táctil).
 - **Favicon:** isotipo sin fondo en SVG (`public/icon-dark.svg` para pestañas claras, `public/icon-light.svg` para oscuras), trazo reforzado para 16/32 px; PNG/ICO en caliza transparente y `apple-touch-icon`/`icon-192/512` en caliza sobre Carbón. Versiones de marca: `public/assets/brand/raices_isotipo_negro.svg` y `raices_isotipo_caliza.svg`.
 - **Brochure:** `public/downloads/Ceibo-Vidal-Brochure.pdf`, copia optimizada de `docs/commercial/`; configurado en `ceiboVidalContent.brochure`.
 

@@ -3,14 +3,14 @@ import { ui } from '@/content/shared';
 import { Cota, Picture } from '../Primitives';
 import ProjectMark from '../ProjectMark';
 import RevealLines from '../RevealLines';
-import { DownloadIcon } from '../Icons';
+import { ArrowUpRightIcon, DownloadIcon } from '../Icons';
 
 /**
- * Hero de la página del proyecto (Plan 5.2.1): dos paneles de ancho igual. A la izquierda la
- * ficha sobre Carbón; a la derecha la fachada vertical a sangre hasta el borde, que se descubre
- * con la cortina. En mobile la fachada va arriba y el texto debajo. Dos acciones comerciales:
- * primaria (Solicitar información, WhatsApp) y secundaria (Descargar brochure, PDF), más un
- * enlace terciario hacia las tipologías.
+ * Hero de la página del proyecto: dos paneles de ancho igual. A la izquierda la ficha sobre
+ * Carbón; a la derecha la fachada vertical a sangre hasta el borde, que se descubre con la
+ * cortina. En mobile la fachada va arriba y el texto debajo. Acciones: primaria (Solicitar
+ * información), dos secundarias equivalentes (carpeta de venta y precios) y un enlace
+ * terciario hacia las tipologías. Precios abre /ceibo/precios en otra pestaña.
  */
 export default function ProjectHero({ entry }) {
   return (
@@ -27,16 +27,31 @@ export default function ProjectHero({ entry }) {
               →
             </span>
           </Link>
-          {entry.brochure ? (
-            <Link
-              className="button button-download"
-              href={entry.brochure.href}
-              target="_blank"
-              rel="noopener"
-              data-download="brochure">
-              {entry.brochure.label}
-              <DownloadIcon />
-            </Link>
+          {entry.brochure || entry.prices ? (
+            <div className="pj-hero-secondary">
+              {entry.brochure ? (
+                <Link
+                  className="button button-download"
+                  href={entry.brochure.href}
+                  target="_blank"
+                  rel="noopener"
+                  data-download="brochure">
+                  {entry.brochure.label}
+                  <DownloadIcon />
+                </Link>
+              ) : null}
+              {entry.prices ? (
+                <Link
+                  className="button"
+                  href={entry.prices.href}
+                  target="_blank"
+                  rel="noopener"
+                  data-prices={entry.prices.alias}>
+                  {entry.prices.label}
+                  <ArrowUpRightIcon size={12} className="external-icon" />
+                </Link>
+              ) : null}
+            </div>
           ) : null}
         </div>
         <Link className="text-link text-link-arrow pj-hero-explore" href={entry.hero.primaryCta.href}>

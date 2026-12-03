@@ -33,6 +33,7 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: /Raices-Web
           NEXT_PUBLIC_CEIBO_VIDAL_BROCHURE_URL: https://drive.google.com/file/d/1T11WRige7ta4UVce6g6nHshmuk0WwiI6/view
+          NEXT_PUBLIC_CEIBO_VIDAL_PRICES_URL: https://ceibo-vidal-precios.nutmegbrook.chatgpt.site
 
       - uses: actions/upload-pages-artifact@v3
         with:
