@@ -33,13 +33,32 @@ export const leadContent = {
     heardFrom: {
       label: '¿Cómo conociste el proyecto?',
       empty: 'Seleccioná una opción',
+      optional: 'Opcional',
+      /**
+       * `detail` solo en Recomendación y Otro. El id tiene que estar en
+       * `HEARD_FROM_WITH_DETAIL` (functions/leads/catalog.js) y en `HEARD_FROM_DETAIL_IDS`.
+       */
       options: [
         { id: 'instagram', label: 'Instagram' },
         { id: 'google', label: 'Google' },
         { id: 'web', label: 'Web de Raíces' },
         { id: 'whatsapp', label: 'WhatsApp' },
-        { id: 'recomendacion', label: 'Recomendación' },
-        { id: 'otro', label: 'Otro' },
+        {
+          id: 'recomendacion',
+          label: 'Recomendación',
+          detail: {
+            label: '¿Quién te recomendó el proyecto?',
+            placeholder: 'Nombre de la persona, inmobiliaria, etc.',
+          },
+        },
+        {
+          id: 'otro',
+          label: 'Otro',
+          detail: {
+            label: '¿Cómo nos conociste?',
+            placeholder: 'Contanos cómo llegaste a nosotros',
+          },
+        },
       ],
     },
     honeypot: { label: 'Sitio web' },
@@ -148,14 +167,14 @@ export const leadContent = {
       {
         title: 'Responsable',
         body: [
-          `${brand.name} (Buenos Aires, Argentina) es responsable del tratamiento de los datos que nos enviás por los formularios de este sitio.`,
+          'Vidal 3849 S.A., que opera bajo la marca Raíces Developers (Buenos Aires, Argentina), es responsable del tratamiento de los datos personales que recopilamos a través de nuestros sitios y formularios.',
         ],
       },
       {
         title: 'Qué datos recopilamos',
         body: [
           'Formulario de contacto: nombre, correo electrónico, motivo de la consulta y el mensaje que escribas. Tu consulta llega al equipo por correo electrónico y además se registra en una planilla de trabajo, asociada al proyecto cuando corresponde.',
-          'Registro de interés: nombre y apellido, correo electrónico, teléfono (opcional), tipo de unidad que te interesa, si buscás para vivir o invertir (opcional), cómo conociste el proyecto (opcional) y las autorizaciones que elijas, con su fecha.',
+          'Registro de interés: nombre y apellido, correo electrónico, teléfono (opcional), tipo de unidad que te interesa, si buscás para vivir o invertir (opcional), cómo conociste el proyecto (opcional; si elegís Recomendación u Otro podés agregar un detalle breve) y las autorizaciones que elijas, con su fecha.',
           'En ambos casos, si llegás desde un enlace con parámetros de campaña (utm_source, utm_medium, utm_campaign, utm_content, utm_term) o desde otro sitio, guardamos esos datos junto con tu registro para saber qué canales funcionan. No usamos cookies de seguimiento ni herramientas de publicidad.',
         ],
       },

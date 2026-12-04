@@ -1838,6 +1838,25 @@
   font-size: 20px;
 }
 
+/* Detalle de Recomendación / Otro: entra debajo de la opción, con el mismo filete de firma. */
+.interest-detail {
+  margin-top: 22px;
+  animation: interestRowIn 480ms var(--ease-out) both;
+}
+
+.interest-detail .interest-field {
+  margin-bottom: 0;
+}
+
+.interest-detail label {
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.interest-detail input {
+  scroll-margin-bottom: 108px;
+}
+
 .interest-field input::placeholder {
   color: #66675f;
   opacity: 0.7;
@@ -2242,6 +2261,10 @@
     display: none;
   }
 
+  .interest-detail {
+    margin-top: 16px;
+  }
+
   .interest-row {
     min-height: 58px;
     padding-inline: 20px;
@@ -2258,6 +2281,12 @@
 
   .interest-field input {
     font-size: 24px;
+  }
+
+  /* El placeholder de este campo es más largo que el de nombre o correo. 18px entra desde 375px;
+     bajo 360px, 16px (mínimo para que iOS no haga zoom) y un tracking apenas más cerrado. */
+  .interest-detail .interest-field input {
+    font-size: 18px;
   }
 
   .interest-foot {
@@ -2327,8 +2356,24 @@
     font-size: 21px;
   }
 
+  .interest-layer[data-keyboard] .interest-detail {
+    margin-top: 10px;
+  }
+
+  .interest-layer[data-keyboard] .interest-rows-pair .interest-row {
+    min-height: 40px;
+    padding-block: 4px;
+  }
+
   .interest-layer[data-keyboard] .interest-foot {
     padding-block: 8px;
+  }
+}
+
+@media (max-width: 359px) {
+  .interest-detail .interest-field input {
+    font-size: 16px;
+    letter-spacing: -0.03em;
   }
 }
 
@@ -2374,6 +2419,10 @@
 
   .interest-body {
     margin-top: 14px;
+  }
+
+  .interest-detail {
+    margin-top: 10px;
   }
 
   .interest-row {
@@ -2443,6 +2492,7 @@
   }
 
   .interest-row,
+  .interest-detail,
   .interest-summary div,
   .interest-plate-caption span:first-child {
     animation: none;

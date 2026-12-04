@@ -72,7 +72,8 @@ export function trackInterestCtaClicked(project, source) {
 
 /**
  * Etapas del registro conversacional. `step`: typologies | purpose | heardFrom | name | contact |
- * consents | thanks. `action`: viewed (se mostró) | completed (se avanzó). Solo slugs, nunca la respuesta.
+ * consents | thanks. `action`: viewed (se mostró) | completed (se avanzó). Solo slugs, nunca la respuesta
+ * ni el detalle libre del origen (puede ser el nombre de quien recomendó el proyecto).
  */
 export function trackInterestStep(project, step, action) {
   trackEvent('interest_step', { project, step, action });

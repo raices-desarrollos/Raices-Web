@@ -4,6 +4,7 @@
  * Es texto plano: nada de lo que escribe el visitante se interpreta como HTML.
  */
 import { oneLine } from "../lib/http.js";
+import { declaredOriginCell } from "./model.js";
 
 export function createResendNotifier({ apiKey, to, from, sheetUrl = "", fetchImpl = fetch }) {
   return {
@@ -16,7 +17,7 @@ export function createResendNotifier({ apiKey, to, from, sheetUrl = "", fetchImp
         line("Teléfono", lead.phone),
         line("Tipologías", lead.typologies),
         line("Finalidad", lead.purpose),
-        line("Cómo conoció el proyecto", lead.heardFrom),
+        line("Cómo conoció el proyecto", declaredOriginCell(lead)),
         line("Canal detectado", lead.channel),
         line("Autoriza novedades del proyecto", lead.projectConsent),
         line("Autoriza novedades de Raíces", lead.raicesConsent),

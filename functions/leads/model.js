@@ -3,7 +3,7 @@
  * valida la entrada, arma el registro y define el orden de columnas.
  * Migrar a PostgreSQL u otro CRM implica escribir un nuevo `store`, no tocar esto.
  */
-import { CAPTURE_TYPES, HEARD_FROM, INITIAL_STATUS, INSTITUTIONAL, PROJECTS, PURPOSES } from "./catalog.js";
+import { CAPTURE_TYPES, HEARD_FROM, HEARD_FROM_WITH_DETAIL, INITIAL_STATUS, INSTITUTIONAL, PROJECTS, PURPOSES } from "./catalog.js";
 import { oneLine } from "../lib/http.js";
 
 export const LIMITS = {
@@ -14,6 +14,8 @@ export const LIMITS = {
   message: 5000,
   utm: 100,
   host: 100,
+  /** Detalle libre de «Recomendación» u «Otro». No es una columna: se une a la categoría al escribir la celda. */
+  heardFromDetail: 150,
   /** Opciones concretas de un proyecto (seis en Ceibo Vidal, sin la excluyente). */
   typologies: 8,
 };
@@ -136,6 +138,11 @@ export function parseLeadInput(body) {
   if (purposeId && !Object.hasOwn(PURPOSES, purposeId)) fields.purpose = "invalid";
   const heardFromId = String(body.heardFrom ?? "");
   if (heardFromId && !Object.hasOwn(HEARD_FROM, heardFromId)) fields.heardFrom = "invalid";
+  // Solo string: un objeto o un número no se convierte en texto. Si la opción no admite detalle, se descarta.
+  const heardFromDetail =
+    HEARD_FROM_WITH_DETAIL.has(heardFromId) && typeof body.heardFromDetail === "string"
+      ? oneLine(body.heardFromDetail, LIMITS.heardFromDetail)
+      : "";
 
   const submissionId = String(body.submissionId ?? "");
   if (!SUBMISSION_ID_PATTERN.test(submissionId)) fields.submissionId = "invalid";
@@ -160,6 +167,7 @@ export function parseLeadInput(body) {
       typologies: validTypologies.map((id) => project.typologies[id]),
       purpose: purposeId ? PURPOSES[purposeId] : "",
       heardFrom: heardFromId ? HEARD_FROM[heardFromId] : "",
+      heardFromDetail,
       comments: multiline(body.comments, LIMITS.comments),
       // Autorizaciones independientes: solo `true` explícito cuenta; nada se infiere.
       raicesConsent: body.raicesConsent === true,
@@ -193,6 +201,7 @@ export async function buildLead(input, now = new Date()) {
     typologies: input.typologies.join(", "),
     purpose: input.purpose,
     heardFrom: input.heardFrom,
+    heardFromDetail: input.heardFromDetail,
     channel: detectChannel(input),
     comments: input.comments,
     status: INITIAL_STATUS,
@@ -279,4 +288,16 @@ export async function buildContactLead(input, now = new Date()) {
   };
 }
 
-export const leadToRow = (lead) => COLUMNS.map(({ key }) => lead[key] ?? "");
+/**
+ * Celda «Origen declarado» (columna I). Categoría y detalle viven separados en el lead;
+ * se unen solo acá, con el formato «Recomendación: Juan Pérez». Sin detalle, queda la categoría sola.
+ */
+export function declaredOriginCell(lead) {
+  const label = String(lead?.heardFrom ?? "");
+  const detail = String(lead?.heardFromDetail ?? "").trim();
+  if (!label) return "";
+  return detail ? `${label}: ${detail}` : label;
+}
+
+export const leadToRow = (lead) =>
+  COLUMNS.map(({ key }) => (key === "heardFrom" ? declaredOriginCell(lead) : (lead[key] ?? "")));

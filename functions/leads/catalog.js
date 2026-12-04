@@ -51,6 +51,13 @@ export const HEARD_FROM = {
   otro: "Otro",
 };
 
+/**
+ * Orígenes que aceptan un texto libre opcional (`heardFromDetail`).
+ * El resto ignora ese campo: un payload viejo, o uno que lo mande de más, no lo mezcla con la categoría.
+ * Tiene que coincidir con `HEARD_FROM_DETAIL_IDS` en app/lib/heard-from.js.
+ */
+export const HEARD_FROM_WITH_DETAIL = new Set(["recomendacion", "otro"]);
+
 /** Estados del embudo. La planilla los ofrece como lista desplegable (ver docs). */
 export const STATUSES = [
   "Nuevo",
