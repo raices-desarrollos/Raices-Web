@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { contact } from '@/content/contact';
 import { leadContent } from '@/content/leads';
 import { getAttribution } from '../lib/attribution';
+import { HEARD_FROM_DETAIL_MAX, heardFromDetailForPayload } from '../lib/heard-from';
 import {
   trackInterestFormClosed,
   trackInterestFormError,
@@ -31,10 +32,15 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 const newSubmissionId = () =>
   globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 
+const emptyHeardFromDetails = () =>
+  Object.fromEntries(copy.fields.heardFrom.options.filter((option) => option.detail).map((option) => [option.id, '']));
+
 const initialAnswers = {
   typologies: [],
   purpose: '',
   heardFrom: '',
+  /** Borrador de cada opción con detalle. Se conserva al cambiar de etapa; al enviar solo viaja el de la opción activa. */
+  heardFromDetails: emptyHeardFromDetails(),
   name: '',
   email: '',
   phone: '',
@@ -289,11 +295,33 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
     return () => window.clearTimeout(timer);
   }, [stepId, lead, unavailable]);
 
-  /** Elección única: se marca y, tras una pausa corta para ver la selección, avanza sola. */
+  // Al abrir el detalle, que no quede tapado por el botón fijo de mobile.
+  useEffect(() => {
+    if (stepId !== 'heardFrom') return undefined;
+    const option = copy.fields.heardFrom.options.find((item) => item.id === answers.heardFrom && item.detail);
+    if (!option) return undefined;
+    const frame = requestAnimationFrame(() => {
+      panelRef.current?.querySelector('[name="heardFromDetail"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [stepId, answers.heardFrom]);
+
+  const setHeardFromDetail = (id, value) => {
+    // Sin trim: un espacio al final o entre palabras tiene que verse mientras se escribe.
+    setAnswers((current) => ({
+      ...current,
+      heardFromDetails: { ...current.heardFromDetails, [id]: value.slice(0, HEARD_FROM_DETAIL_MAX) },
+    }));
+  };
+
+  /** Elección única: se marca y, tras una pausa corta para ver la selección, avanza sola.
+   *  Recomendación y Otro no avanzan: dejan escribir el detalle, que es opcional. */
   const choose = (key, id) => {
     setAnswer(key, id);
     clearTimeout(advanceTimer.current);
     setPreview(null);
+    const holds = key === 'heardFrom' && copy.fields.heardFrom.options.some((option) => option.id === id && option.detail);
+    if (holds) return;
     advanceTimer.current = setTimeout(
       () => {
         complete(STEPS[step]);
@@ -364,6 +392,8 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
           typologies: answers.typologies,
           purpose: answers.purpose,
           heardFrom: answers.heardFrom,
+          // Categoría y detalle van separados. El texto puede ser un nombre: no entra en ningún evento.
+          heardFromDetail: heardFromDetailForPayload(answers.heardFrom, answers.heardFromDetails),
           comments: '',
           projectConsent: answers.projectConsent,
           raicesConsent: answers.raicesConsent,
@@ -589,6 +619,8 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
 
   const text = flow.steps[stepId];
   const title = typeof text.title === 'function' ? text.title(projectName) : text.title;
+  const heardFromDetail =
+    stepId === 'heardFrom' ? copy.fields.heardFrom.options.find((option) => option.id === answers.heardFrom && option.detail) : null;
   const isLast = stepId === 'consents';
   const answered = Boolean(answers[stepId]);
   const canSkip = OPTIONAL.has(stepId) && !answered;
@@ -648,6 +680,29 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
                   onSelect={() => choose(stepId, option.id)}
                 />
               ))}
+            </div>
+          ) : null}
+
+          {stepId === 'heardFrom' && heardFromDetail ? (
+            <div className="interest-detail" key={heardFromDetail.id}>
+              <div className="interest-field interest-field-minor">
+                <label htmlFor="interest-heard-from-detail">
+                  {heardFromDetail.detail.label} <span>· {copy.fields.heardFrom.optional}</span>
+                </label>
+                <input
+                  id="interest-heard-from-detail"
+                  name="heardFromDetail"
+                  type="text"
+                  maxLength={HEARD_FROM_DETAIL_MAX}
+                  autoComplete="off"
+                  autoCapitalize="sentences"
+                  enterKeyHint="next"
+                  placeholder={heardFromDetail.detail.placeholder}
+                  value={answers.heardFromDetails[heardFromDetail.id] ?? ''}
+                  onChange={(event) => setHeardFromDetail(heardFromDetail.id, event.target.value)}
+                  onFocus={(event) => event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })}
+                />
+              </div>
             </div>
           ) : null}
 

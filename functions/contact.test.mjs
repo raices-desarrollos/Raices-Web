@@ -122,6 +122,34 @@ test("la consulta de Ceibo Vidal queda en la planilla: mensaje en Comentarios, p
   assert.equal(row[25], "Formulario de contacto");
 });
 
+test("el formulario de contacto ignora heardFrom y heardFromDetail y conserva los UTM", async () => {
+  const deps = memory();
+  const res = await handleContactRequest(
+    post(
+      "/",
+      valid({
+        heardFrom: "recomendacion",
+        heardFromDetail: "Juan Pérez",
+        utm: { utm_source: "whatsapp", utm_medium: "direct", utm_campaign: "ceibo_vidal", utm_content: "bio" },
+      }),
+    ),
+    ENV,
+    deps,
+  );
+  assert.equal(res.status, 200);
+  const [lead] = [...deps.rows.values()];
+  assert.equal(lead.heardFrom, "");
+  assert.equal(leadToRow(lead)[8], "");
+  assert.equal(lead.channel, "whatsapp / direct");
+  assert.equal(lead.utm_source, "whatsapp");
+  assert.equal(lead.utm_content, "bio");
+  assert.equal(lead.captureType, "Formulario de contacto");
+  assert.equal(leadToRow(lead).length, 26);
+  assert.equal(deps.emails.length, 1);
+  assert.equal(JSON.stringify(lead).includes("Juan Pérez"), false);
+  assert.equal(JSON.stringify(deps.emails[0]).includes("Juan Pérez"), false);
+});
+
 test("la consulta general (institucional) no se atribuye a ningún proyecto", async () => {
   const deps = memory();
   await handleContactRequest(post("/", valid({ asunto: "Consulta general" })), ENV, deps);

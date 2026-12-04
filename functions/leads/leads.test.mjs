@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { handleLeadRequest } from "./handler.js";
-import { COLUMNS, SHEET_RANGE, leadToRow } from "./model.js";
+import { COLUMNS, SHEET_RANGE, declaredOriginCell, leadToRow } from "./model.js";
 import { createSheetsStore, safeCell } from "./store-sheets.js";
 
 const ENV = { ALLOWED_ORIGIN: "https://www.raices.dev" };
@@ -212,6 +212,92 @@ test("validación: campos obligatorios, formatos y valores fuera de catálogo", 
   const unknown = await handleLeadRequest(request(payload({ project: "otro" })), ENV, deps);
   assert.equal(unknown.status, 422);
   assert.equal(deps.rows.size, 0);
+});
+
+test("origen declarado: categoría y detalle separados, celda combinada, payload viejo y UTM intactos", async () => {
+  const cases = [
+    [{ heardFrom: "recomendacion", heardFromDetail: "Juan Pérez" }, "Recomendación", "Juan Pérez", "Recomendación: Juan Pérez"],
+    [{ heardFrom: "recomendacion", heardFromDetail: "  Inmobiliaria García  " }, "Recomendación", "Inmobiliaria García", "Recomendación: Inmobiliaria García"],
+    [{ heardFrom: "recomendacion" }, "Recomendación", "", "Recomendación"],
+    [{ heardFrom: "recomendacion", heardFromDetail: "   " }, "Recomendación", "", "Recomendación"],
+    [{ heardFrom: "otro", heardFromDetail: "Cartel en la obra" }, "Otro", "Cartel en la obra", "Otro: Cartel en la obra"],
+    [{ heardFrom: "otro", heardFromDetail: "" }, "Otro", "", "Otro"],
+    [{ heardFrom: "otro" }, "Otro", "", "Otro"],
+    [{ heardFrom: "instagram", heardFromDetail: "no corresponde" }, "Instagram", "", "Instagram"],
+    [{ heardFrom: "instagram" }, "Instagram", "", "Instagram"],
+    [{ heardFrom: "google", heardFromDetail: { nombre: "Juan" } }, "Google", "", "Google"],
+  ];
+  for (const [override, label, detail, cell] of cases) {
+    const deps = memoryDeps();
+    const res = await handleLeadRequest(request(payload(override)), ENV, deps);
+    assert.equal(res.status, 200, cell);
+    const [lead] = [...deps.rows.values()];
+    assert.equal(lead.heardFrom, label, cell);
+    assert.equal(lead.heardFromDetail, detail, cell);
+    assert.equal(declaredOriginCell(lead), cell);
+    const row = leadToRow(lead);
+    assert.equal(row.length, 26, cell);
+    assert.equal(row[8], cell, "columna I");
+    assert.equal(row[9], "instagram / social", "columna J");
+    assert.equal(row[18], "instagram", "utm_source");
+    assert.equal(row[19], "social", "utm_medium");
+    assert.equal(row[20], "ceibo_vidal", "utm_campaign");
+    assert.equal(lead.captureType, "Registro de interés");
+  }
+});
+
+test("el detalle se sanitiza, respeta 150 caracteres y no se convierte en fórmula", async () => {
+  const deps = memoryDeps();
+  const noisy = `  José Ñandú\u0000 — «Cía.» \n ${"x".repeat(180)}`;
+  await handleLeadRequest(request(payload({ heardFrom: "recomendacion", heardFromDetail: noisy })), ENV, deps);
+  const [lead] = [...deps.rows.values()];
+  assert.equal(lead.heardFrom, "Recomendación");
+  assert.equal(lead.heardFromDetail.length, 150);
+  assert.match(lead.heardFromDetail, /^José Ñandú — «Cía\.» /);
+  assert.equal(lead.heardFromDetail.includes("\n"), false);
+  assert.equal(lead.heardFromDetail.includes("\u0000"), false);
+  assert.equal(leadToRow(lead)[8], `Recomendación: ${lead.heardFromDetail}`);
+
+  const formula = memoryDeps();
+  await handleLeadRequest(request(payload({ heardFrom: "otro", heardFromDetail: "  =1+1  " })), ENV, formula);
+  const [risky] = [...formula.rows.values()];
+  const cell = leadToRow(risky)[8];
+  assert.equal(cell, "Otro: =1+1");
+  assert.equal(safeCell(cell), "Otro: =1+1");
+  assert.equal(cell.startsWith("="), false);
+  assert.equal(leadToRow(risky).length, 26);
+});
+
+test("el aviso interno muestra el origen combinado sin agregar columnas", async () => {
+  const { createResendNotifier } = await import("./notify.js");
+  let sent;
+  const notifier = createResendNotifier({
+    apiKey: "k",
+    to: "c@d.com",
+    from: "a@b.com",
+    fetchImpl: async (_url, init) => {
+      sent = JSON.parse(init.body);
+      return Response.json({ id: "1" });
+    },
+  });
+  await notifier.notifyNewLead({
+    project: "Ceibo Vidal",
+    name: "Ana",
+    email: "ana@example.com",
+    phone: "",
+    typologies: "2 ambientes",
+    purpose: "Inversión",
+    heardFrom: "Recomendación",
+    heardFromDetail: "Juan Pérez",
+    channel: "instagram / social",
+    projectConsent: "No",
+    raicesConsent: "No",
+    comments: "",
+    id: "CV-1",
+    createdAt: "2026-12-04 09:00:00",
+  });
+  assert.match(sent.text, /Cómo conoció el proyecto: Recomendación: Juan Pérez/);
+  assert.equal(sent.text.includes("heardFromDetail"), false);
 });
 
 test("honeypot y envío instantáneo: responde ok sin guardar", async () => {
