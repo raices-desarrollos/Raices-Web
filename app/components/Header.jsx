@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { contact } from '@/content/contact';
 import { brand, navItems, routes, ui } from '@/content/shared';
+import { navEn, routesEn, enToEs, esToEn, uiEn, whatsappMessageEn } from '../content/en';
 import WhatsAppLink from './WhatsAppLink';
 
 const normalize = (path) => (path.length > 1 ? path.replace(/\/$/, '') : path);
@@ -66,13 +67,19 @@ export default function Header() {
   }, []);
 
   const current = normalize(pathname || '/');
+  const isEn = current === '/en' || current.startsWith('/en/');
+  const items = isEn ? navEn.map((item) => ({ ...item, href: normalize(item.href) })) : navItems;
+  const text = isEn ? uiEn : ui;
+  const homeHref = isEn ? routesEn.home : routes.home;
+  const withSlash = (path) => (path.endsWith('/') ? path : `${path}/`);
+  const switchHref = isEn ? enToEs[withSlash(current)] || '/' : esToEn[withSlash(current)] || routesEn.home;
   const isActive = (href) => current === href || (href !== '/' && current.startsWith(`${href}/`));
   const close = () => setNavOpen(false);
 
   return (
     <header
       className={`site-header ${current === '/' ? 'is-home' : ''} ${scrolled ? 'is-scrolled' : ''} ${navOpen ? 'nav-active' : ''}`}>
-      <Link className="brand" href={routes.home} aria-label={ui.header.brandHomeLabel} onClick={close}>
+      <Link className="brand" href={homeHref} aria-label={text.header.brandHomeLabel} onClick={close}>
         <img
           src={brand.logos.text.src}
           width={brand.logos.text.width}
@@ -86,7 +93,7 @@ export default function Header() {
       <button
         className="nav-toggle"
         type="button"
-        aria-label={navOpen ? ui.header.closeMenu : ui.header.openMenu}
+        aria-label={navOpen ? text.header.closeMenu : text.header.openMenu}
         aria-expanded={navOpen}
         aria-controls="site-nav"
         onClick={() => setNavOpen((value) => !value)}>
@@ -94,8 +101,8 @@ export default function Header() {
         <span />
       </button>
 
-      <nav className="site-nav" id="site-nav" aria-label={ui.header.navLabel}>
-        {navItems.map((item) => (
+      <nav className="site-nav" id="site-nav" aria-label={text.header.navLabel}>
+        {items.map((item) => (
           <Link
             key={item.href}
             href={item.href}
@@ -105,12 +112,21 @@ export default function Header() {
             {item.label}
           </Link>
         ))}
-        <Link className="button button-small site-nav-cta" href={routes.contact} onClick={close}>
-          {ui.header.consultCta}
+        <Link
+          className="lang-switch"
+          href={switchHref}
+          hrefLang={isEn ? 'es-AR' : 'en'}
+          lang={isEn ? 'es' : 'en'}
+          onClick={close}
+          aria-label={isEn ? 'Ver en español' : 'View in English'}>
+          {isEn ? 'ES' : 'EN'}
+        </Link>
+        <Link className="button button-small site-nav-cta" href={isEn ? routesEn.contact : routes.contact} onClick={close}>
+          {text.header.consultCta}
         </Link>
         <div className="site-nav-mobile">
-          <WhatsAppLink source="menu" className="button button-fill">
-            {ui.whatsapp.consultLabel}
+          <WhatsAppLink source="menu" className="button button-fill" message={isEn ? whatsappMessageEn : undefined}>
+            {text.whatsapp.consultLabel}
           </WhatsAppLink>
           <span className="label">{contact.whatsappDisplay}</span>
         </div>

@@ -14,7 +14,12 @@ export async function generateMetadata({ params }) {
   return {
     title: { absolute: entry.seo.title },
     description: entry.seo.description,
-    alternates: { canonical: entry.pageCanonical },
+    alternates: {
+      canonical: entry.pageCanonical,
+      ...(entry.slug === 'ceibo-vidal' && {
+        languages: { 'es-AR': entry.pageCanonical, en: '/en/building/', 'x-default': '/en/building/' },
+      }),
+    },
     openGraph: {
       url: entry.pageCanonical,
       title: entry.seo.ogTitle,
