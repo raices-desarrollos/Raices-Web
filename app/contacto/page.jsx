@@ -4,7 +4,10 @@ import Contact from '../components/sections/Contact';
 export const metadata = {
   title: { absolute: contactContent.seo.title },
   description: contactContent.seo.description,
-  alternates: { canonical: contactContent.pageCanonical },
+  alternates: {
+    canonical: contactContent.pageCanonical,
+    languages: { 'es-AR': contactContent.pageCanonical, en: '/en/contact/' },
+  },
   openGraph: { url: contactContent.pageCanonical, title: contactContent.seo.ogTitle },
 };
 

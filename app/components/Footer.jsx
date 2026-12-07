@@ -1,11 +1,19 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { contact } from '@/content/contact';
 import { featuredProject, projects } from '@/content/projects';
 import { brand, navItems, routes, ui } from '@/content/shared';
 import { mailtoHref, whatsappHref } from '../lib/contact';
+import { navEn, routesEn, uiEn, whatsappMessageEn } from '../content/en';
+import { routesEs } from '../content/es';
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const pathname = usePathname() || '/';
+  const isEn = pathname === '/en' || pathname.startsWith('/en/');
+  const text = isEn ? uiEn : ui;
 
   return (
     <footer className="site-footer">
@@ -23,14 +31,20 @@ export default function Footer() {
           <p className="site-footer-claim">{brand.slogan}</p>
         </div>
 
-        <nav className="site-footer-nav" aria-label={ui.footer.sectionsLabel}>
-          <Link href={routes.home}>{ui.footer.homeLink}</Link>
-          {navItems.map((item) => (
+        <nav className="site-footer-nav" aria-label={text.footer.sectionsLabel}>
+          <Link href={isEn ? routesEn.home : routes.home}>{text.footer.homeLink}</Link>
+          {isEn ? <Link href={routesEn.faq}>FAQ</Link> : null}
+          {isEn ? <Link href={routesEn.payment}>Payment plan</Link> : null}
+          {isEn ? <Link href={routesEn.saavedra}>Saavedra</Link> : null}
+          {(isEn ? navEn : navItems).map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
             </Link>
           ))}
-          {projects.map((entry) => (
+          {!isEn ? <Link href={routesEs.prices}>Precios</Link> : null}
+          {!isEn ? <Link href={routesEs.payment}>Forma de pago</Link> : null}
+          {!isEn ? <Link href={routesEs.faq}>Preguntas frecuentes</Link> : null}
+          {!isEn && projects.map((entry) => (
             <Link key={entry.slug} href={routes.project(entry.slug)}>
               {entry.name}
             </Link>
@@ -38,9 +52,9 @@ export default function Footer() {
         </nav>
 
         <div className="site-footer-contact">
-          <span className="label">{ui.footer.contactLabel}</span>
+          <span className="label">{text.footer.contactLabel}</span>
           <a href={mailtoHref()}>{contact.email}</a>
-          <a href={whatsappHref()} target="_blank" rel="noopener noreferrer">
+          <a href={whatsappHref(isEn ? whatsappMessageEn : undefined)} target="_blank" rel="noopener noreferrer">
             {contact.whatsappDisplay}
           </a>
           <span className="site-footer-address">
@@ -54,7 +68,7 @@ export default function Footer() {
           © {year} {brand.name} · {brand.city}
         </p>
         <a href="#contenido">
-          {ui.footer.backToTop}
+          {text.footer.backToTop}
           <span aria-hidden="true"> ↑</span>
         </a>
       </div>

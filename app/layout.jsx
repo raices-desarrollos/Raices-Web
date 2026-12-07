@@ -39,7 +39,7 @@ export const metadata = {
   },
   description: seo.description,
   applicationName: brand.name,
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', languages: { 'es-AR': '/', en: '/en/', 'x-default': '/en/' } },
   openGraph: {
     type: 'website',
     locale: seo.locale,
