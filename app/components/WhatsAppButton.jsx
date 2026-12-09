@@ -2,8 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { ui } from '@/content/shared';
-import { uiEn, whatsappMessageEn } from '../content/en';
+import { chrome } from '../content/chrome';
+import { localeOfPath } from '../content/locales';
 import WhatsAppLink from './WhatsAppLink';
 
 /** CTAs que cuentan como "ya hay un WhatsApp a la vista". El menú móvil y el hero no entran. */
@@ -16,8 +16,8 @@ const VISIBLE_CTA = 'a[data-wa-source]:not([data-wa-source="floating"]):not([dat
  */
 export default function WhatsAppButton() {
   const pathname = usePathname() || '/';
-  const isEn = pathname === '/en' || pathname.startsWith('/en/');
-  const label = (isEn ? uiEn : ui).whatsapp.consultLabel;
+  const { ui, whatsappMessage } = chrome[localeOfPath(pathname)];
+  const label = ui.whatsapp.consultLabel;
 
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined;
@@ -50,7 +50,7 @@ export default function WhatsAppButton() {
     <aside aria-label={label} className="whatsapp-float-region">
       <WhatsAppLink
         source="floating"
-        message={isEn ? whatsappMessageEn : undefined}
+        message={whatsappMessage}
         className="whatsapp-float"
         iconSize={24}
         aria-label={label}

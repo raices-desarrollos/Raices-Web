@@ -24,6 +24,7 @@ export const homeContent = {
     lead: 'Creemos que un edificio debe estar pensado primero para quien lo va a habitar y después para quien lo va a vender.',
     primaryCta: { label: 'Explorar proyectos', href: routes.projects },
     secondaryCta: { label: 'Conocer Raíces', href: routes.about },
+    unitsCta: { label: 'Conocé las unidades', href: routes.units },
     cota: `${brand.name} · ${brand.city}`,
     media: {
       video: process.env.NEXT_PUBLIC_HERO_VIDEO ? asset(process.env.NEXT_PUBLIC_HERO_VIDEO) : '',

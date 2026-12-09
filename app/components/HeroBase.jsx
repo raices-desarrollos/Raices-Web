@@ -1,5 +1,4 @@
-import { contactContent } from '@/content/contact';
-import { ui } from '@/content/shared';
+import { getContent } from '@/content/i18n';
 import { mailtoHref } from '../lib/contact';
 import { ArrowUpRightIcon, MailIcon } from './Icons';
 import WhatsAppLink from './WhatsAppLink';
@@ -11,7 +10,8 @@ import WhatsAppLink from './WhatsAppLink';
  * Desktop: una sola fila, nota · línea · contacto. Tablet y mobile: línea con la nota y, debajo,
  * los dos accesos en mitades iguales.
  */
-export default function HeroBase({ note, source = 'hero-contact' }) {
+export default function HeroBase({ note, source = 'hero-contact', locale = 'es' }) {
+  const { contactContent, ui, whatsappMessage } = getContent(locale);
   const { channels } = contactContent;
   return (
     <div className="hero-base">
@@ -22,11 +22,11 @@ export default function HeroBase({ note, source = 'hero-contact' }) {
           <span className="hero-contact-label label" aria-hidden="true">
             {ui.footer.contactLabel}
           </span>
-          <WhatsAppLink source={source} iconSize={18} className="hero-contact-link">
+          <WhatsAppLink source={source} message={whatsappMessage} iconSize={18} className="hero-contact-link">
             <span className="hero-contact-text">{channels.whatsappLabel}</span>
             <ArrowUpRightIcon className="hero-contact-arrow" />
           </WhatsAppLink>
-          <a className="hero-contact-link" href={mailtoHref()}>
+          <a className="hero-contact-link" href={mailtoHref({ subject: contactContent.mailto.defaultSubject })}>
             <MailIcon size={18} />
             <span className="hero-contact-text">{channels.emailLabel}</span>
             <ArrowUpRightIcon className="hero-contact-arrow" />

@@ -32,7 +32,7 @@ export default function CtaBand({ title, text, link, cota, atmosphere, whatsapp 
           {text ? <p className="cta-text">{text}</p> : null}
           <div className="cta-actions">
             {whatsapp ? (
-              <WhatsAppLink source={whatsapp.source} className="button button-large button-fill">
+              <WhatsAppLink source={whatsapp.source} message={whatsapp.message} className="button button-large button-fill">
                 {whatsapp.label}
               </WhatsAppLink>
             ) : null}

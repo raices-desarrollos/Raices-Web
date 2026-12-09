@@ -43,6 +43,9 @@ export const routes = {
   about: '/nosotros',
   contact: '/contacto',
   privacy: '/privacidad',
+  /** Lista de precios de Ceibo Vidal en el sitio. Distinta de `routes.prices`, que es el alias corto externo. */
+  units: '/unidades',
+  market: '/mercado-saavedra',
   /** Enlace corto y permanente a la carpeta de venta de un proyecto: /{alias}/brochure. */
   brochure: (alias: string) => `/${alias}/brochure`,
   /** Enlace corto y permanente a precios y disponibilidad: /{alias}/precios. */
@@ -89,7 +92,7 @@ export const ui = {
     brandHomeLabel: `${brand.name}, ir al inicio`,
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
-    consultCta: 'Consultar',
+    consultCta: 'Contacto',
   },
   footer: {
     sectionsLabel: 'Secciones del sitio',
@@ -106,7 +109,7 @@ export const ui = {
   },
   cta: {
     title: 'Hablemos.',
-    text: 'Te respondemos con información del proyecto, planos y unidades disponibles.',
+    text: 'Te respondemos con información del proyecto, planos y unidades.',
     link: { label: 'Contacto', href: routes.contact },
   },
   notFound: {

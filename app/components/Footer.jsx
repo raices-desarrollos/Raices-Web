@@ -3,17 +3,17 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { contact } from '@/content/contact';
-import { featuredProject, projects } from '@/content/projects';
-import { brand, navItems, routes, ui } from '@/content/shared';
+import { featuredProject } from '@/content/projects';
+import { brand } from '@/content/shared';
 import { mailtoHref, whatsappHref } from '../lib/contact';
-import { navEn, routesEn, uiEn, whatsappMessageEn } from '../content/en';
-import { routesEs } from '../content/es';
+import { chrome } from '../content/chrome';
+import { localeOfPath } from '../content/locales';
 
 export default function Footer() {
   const year = new Date().getFullYear();
   const pathname = usePathname() || '/';
-  const isEn = pathname === '/en' || pathname.startsWith('/en/');
-  const text = isEn ? uiEn : ui;
+  const locale = localeOfPath(pathname);
+  const { ui: text, nav, routes, slogan, whatsappMessage, mailSubject, footer } = chrome[locale];
 
   return (
     <footer className="site-footer">
@@ -28,33 +28,29 @@ export default function Footer() {
             loading="lazy"
             decoding="async"
           />
-          <p className="site-footer-claim">{brand.slogan}</p>
+          <p className="site-footer-claim">{slogan}</p>
         </div>
 
         <nav className="site-footer-nav" aria-label={text.footer.sectionsLabel}>
-          <Link href={isEn ? routesEn.home : routes.home}>{text.footer.homeLink}</Link>
-          {isEn ? <Link href={routesEn.faq}>FAQ</Link> : null}
-          {isEn ? <Link href={routesEn.payment}>Payment plan</Link> : null}
-          {isEn ? <Link href={routesEn.saavedra}>Saavedra</Link> : null}
-          {(isEn ? navEn : navItems).map((item) => (
+          <Link href={routes.home}>{text.footer.homeLink}</Link>
+          {nav.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
             </Link>
           ))}
-          {!isEn ? <Link href={routesEs.prices}>Precios</Link> : null}
-          {!isEn ? <Link href={routesEs.payment}>Forma de pago</Link> : null}
-          {!isEn ? <Link href={routesEs.faq}>Preguntas frecuentes</Link> : null}
-          {!isEn && projects.map((entry) => (
-            <Link key={entry.slug} href={routes.project(entry.slug)}>
-              {entry.name}
+          {/* Una sola vez el nombre del proyecto: como título de sección, no también como enlace. */}
+          <span className="label site-footer-kicker">{footer.projectKicker}</span>
+          {footer.projectLinks.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
             </Link>
           ))}
         </nav>
 
         <div className="site-footer-contact">
           <span className="label">{text.footer.contactLabel}</span>
-          <a href={mailtoHref()}>{contact.email}</a>
-          <a href={whatsappHref(isEn ? whatsappMessageEn : undefined)} target="_blank" rel="noopener noreferrer">
+          <a href={mailtoHref({ subject: mailSubject })}>{contact.email}</a>
+          <a href={whatsappHref(whatsappMessage)} target="_blank" rel="noopener noreferrer">
             {contact.whatsappDisplay}
           </a>
           <span className="site-footer-address">

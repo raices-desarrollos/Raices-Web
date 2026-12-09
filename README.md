@@ -118,11 +118,11 @@ Para un dominio propio: dejar `NEXT_PUBLIC_BASE_PATH` vacío, definir `NEXT_PUBL
 
 | Tipología | Cubierto | Balcón | Total |
 | --- | --- | --- | --- |
-| Monoambiente (Depto. B) | 35,79 m² | 3,27 m² | 39,06 m² |
-| 2 ambientes (Depto. C) | 48,39 m² | 7,79 m² | 56,18 m² |
-| 3 ambientes (Depto. A) | 68,67 m² | 11,08 m² | 79,75 m² |
+| Monoambiente (Depto. B) | 34 m² | 3 m² | 37 m² |
+| 2 ambientes (Depto. C) | 48 m² | 6 m² | 54 m² |
+| 3 ambientes (Depto. A) | 71 m² | 11 m² | 82 m² |
 
-PB + 4 pisos + terraza propia. 12 unidades de 1, 2 y 3 ambientes, todas con balcón. Entrega prevista para 2029. Espacios comunes: SUM in-out, cowork y cocheras en planta baja; terraza común con jacuzzi; terrazas privadas, bauleras y bicicletero. Desarrollado en conjunto con G&D Developers y Daimar Developers.
+PB + 4 pisos. 12 unidades de 1, 2 y 3 ambientes, todas con balcón. Entrega prevista para 2029. Espacios comunes: SUM, 6 cocheras y bicicletero en planta baja; terraza común con jacuzzi, solárium y parrilla; terrazas privadas y bauleras. Desarrollado en conjunto con G&D Developers y Daimar Developers.
 
 ## Contacto
 

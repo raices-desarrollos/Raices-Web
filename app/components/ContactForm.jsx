@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { contact, contactContent } from '@/content/contact';
+import { contactContentEn } from '../content/en/contact';
+import { localeOfPath } from '../content/locales';
 import { getAttribution } from '../lib/attribution';
 import { trackContactFormError, trackContactFormStarted, trackContactFormSubmitted } from '../lib/analytics';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USES_ENDPOINT = Boolean(contact.formEndpoint);
 const MIN_FILL_MS = 3000; // un humano tarda más que esto en completar el formulario
-const form = contactContent.form;
 
 const newSubmissionId = () =>
   globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
@@ -16,7 +18,7 @@ const newSubmissionId = () =>
 /** Slug para analytics (nunca datos personales): el motivo "Ceibo Vidal" → 'ceibo-vidal'; el resto → 'general'. */
 const projectOf = (subject) => (subject === 'Ceibo Vidal' ? 'ceibo-vidal' : 'general');
 
-function validate(fields) {
+function validate(fields, form) {
   const errors = {};
   if (!fields.nombre.trim()) errors.nombre = form.name.required;
   if (!fields.email.trim()) errors.email = form.email.required;
@@ -36,6 +38,10 @@ function validate(fields) {
  *  - Sin endpoint: no se finge un envío. El formulario lo dice y WhatsApp sigue disponible.
  */
 export default function ContactForm({ defaultSubject }) {
+  // Mismo formulario y misma infraestructura de captación en los dos idiomas: solo cambian los textos.
+  const locale = localeOfPath(usePathname() || '/');
+  const localized = locale === 'en' ? contactContentEn : contactContent;
+  const form = localized.form;
   const initialFields = {
     nombre: '',
     email: '',
@@ -92,7 +98,7 @@ export default function ContactForm({ defaultSubject }) {
       return;
     }
 
-    const nextErrors = validate(fields);
+    const nextErrors = validate(fields, form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       trackContactFormError(projectOf(fields.asunto), 'validation');
@@ -200,7 +206,7 @@ export default function ContactForm({ defaultSubject }) {
         <select id="contact-asunto" name="asunto" value={fields.asunto} onChange={update}>
           {contact.subjects.map((subject) => (
             <option key={subject} value={subject}>
-              {subject}
+              {localized.subjectLabels?.[subject] ?? subject}
             </option>
           ))}
         </select>

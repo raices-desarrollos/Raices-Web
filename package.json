@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test:leads": "node --test \"functions/**/*.test.mjs\"",
     "test:keyboard": "node scripts/qa-interest-keyboard.mjs",
+    "test:i18n": "node scripts/qa-i18n.mjs",
+    "test:interest": "node scripts/qa-interest-en.mjs",
     "dev:leads-api": "node scripts/leads-dev-server.mjs"
   },
   "dependencies": {

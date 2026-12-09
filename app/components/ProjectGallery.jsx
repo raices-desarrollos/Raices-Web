@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ui } from '@/content/shared';
+import { usePathname } from 'next/navigation';
+import { chrome } from '../content/chrome';
+import { localeOfPath } from '../content/locales';
 import { SectionHeader } from './Primitives';
 import RevealLines from './RevealLines';
 
@@ -15,7 +17,9 @@ import RevealLines from './RevealLines';
  * Teclado ← → con el foco en la galería; swipe horizontal con umbral de 40 px (pointer events).
  * El escenario abre el visor `<dialog>` nativo (teclado, foco y Escape resueltos por el navegador).
  */
-export default function ProjectGallery({ items, title = ui.gallery.title, id = 'galeria' }) {
+export default function ProjectGallery({ items, title: titleProp, id = 'galeria' }) {
+  const { ui } = chrome[localeOfPath(usePathname() || '/')];
+  const title = titleProp ?? ui.gallery.title;
   const dialogRef = useRef(null);
   const imageRefs = useRef([]);
   const swipe = useRef(null);

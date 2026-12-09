@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Cota, Picture, SectionHeader } from '../Primitives';
 import RevealLines from '../RevealLines';
 
@@ -19,6 +20,16 @@ export default function Location({ content }) {
               </div>
             ))}
           </dl>
+          {content.market ? (
+            <p className="location-market reveal">
+              <Link className="text-link text-link-arrow" href={content.market.href}>
+                {content.market.label}
+                <span className="text-link-arrow-icon" aria-hidden="true">
+                  →
+                </span>
+              </Link>
+            </p>
+          ) : null}
         </div>
 
         <figure className="location-map reveal">

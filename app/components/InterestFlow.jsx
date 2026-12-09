@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { contact } from '@/content/contact';
-import { leadContent } from '@/content/leads';
+import { getLeadContent } from '@/content/lead-content';
 import { getAttribution } from '../lib/attribution';
 import { HEARD_FROM_DETAIL_MAX, heardFromDetailForPayload } from '../lib/heard-from';
 import {
@@ -15,7 +15,6 @@ import {
 } from '../lib/analytics';
 import WhatsAppLink from './WhatsAppLink';
 
-const copy = leadContent;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_PATTERN = /^\+?[0-9 ()\-.]+$/;
 const MAX = { name: 120, email: 254, phone: 30 };
@@ -32,24 +31,24 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 const newSubmissionId = () =>
   globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 
-const emptyHeardFromDetails = () =>
+const emptyHeardFromDetails = (copy) =>
   Object.fromEntries(copy.fields.heardFrom.options.filter((option) => option.detail).map((option) => [option.id, '']));
 
-const initialAnswers = {
+const initialAnswers = (copy) => ({
   typologies: [],
   purpose: '',
   heardFrom: '',
   /** Borrador de cada opción con detalle. Se conserva al cambiar de etapa; al enviar solo viaja el de la opción activa. */
-  heardFromDetails: emptyHeardFromDetails(),
+  heardFromDetails: emptyHeardFromDetails(copy),
   name: '',
   email: '',
   phone: '',
   projectConsent: false,
   raicesConsent: false,
-};
+});
 
 /** Errores por campo; las mismas reglas que el backend (functions/leads/model.js), que valida de nuevo. */
-function validate(answers) {
+function validate(answers, copy) {
   const errors = {};
   if (answers.typologies.length === 0) errors.typologies = copy.fields.typologies.required;
   if (answers.name.trim().length < 2) errors.name = copy.fields.name.required;
@@ -120,8 +119,10 @@ function Row({ index, label, meta, text, selected, role, markFirst = false, onSe
  * se envían juntos al final (`POST /leads`); nunca se guarda un registro incompleto. Las respuestas
  * viven en este componente: volver atrás, errores de envío o cerrar y reabrir no las pierden.
  */
-export default function InterestFlow({ open, lead, projectName, projectHref, brochureHref, onRequestClose }) {
-  const [answers, setAnswers] = useState(initialAnswers);
+export default function InterestFlow({ open, lead, projectName, projectHref, brochureHref, onRequestClose, locale = 'es' }) {
+  // Los textos cambian con el idioma; los `id` que viajan al backend (lead.typologies, fields.*.options) son los mismos.
+  const copy = getLeadContent(locale);
+  const [answers, setAnswers] = useState(() => initialAnswers(copy));
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
@@ -304,7 +305,7 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
       panelRef.current?.querySelector('[name="heardFromDetail"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     return () => cancelAnimationFrame(frame);
-  }, [stepId, answers.heardFrom]);
+  }, [stepId, answers.heardFrom, copy.fields.heardFrom.options]);
 
   const setHeardFromDetail = (id, value) => {
     // Sin trim: un espacio al final o entre palabras tiene que verse mientras se escribe.
@@ -337,7 +338,7 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
 
   const next = () => {
     const id = STEPS[step];
-    const all = validate(answers);
+    const all = validate(answers, copy);
     const own = { typologies: ['typologies'], name: ['name'], contact: ['email', 'phone'] }[id] ?? [];
     const stepErrors = Object.fromEntries(own.filter((key) => all[key]).map((key) => [key, all[key]]));
     if (Object.keys(stepErrors).length) {
@@ -362,7 +363,7 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
       setStatus('sent');
       return;
     }
-    const all = validate(answers);
+    const all = validate(answers, copy);
     if (Object.keys(all).length) {
       setErrors(all);
       trackInterestFormError(lead.project, 'validation');
@@ -794,7 +795,7 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
               </div>
               <p className="interest-privacy">
                 {copy.privacy.prefix}{' '}
-                <Link href={copy.privacy.href} target="_blank" rel="noopener">
+                <Link href={copy.privacy.href} target="_blank" rel="noopener" lang={copy.privacy.lang}>
                   {copy.privacy.link}
                 </Link>
                 .

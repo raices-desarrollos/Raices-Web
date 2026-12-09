@@ -1,7 +1,5 @@
-import { ui } from '@/content/shared';
-
 /** Banda de síntesis: tres datos cortos con etiqueta. */
-export default function IntroBand({ items, label = ui.labels.synthesis }) {
+export default function IntroBand({ items, label }) {
   return (
     <section className="intro-band reveal-stagger" aria-label={label}>
       {items.map((item) => (

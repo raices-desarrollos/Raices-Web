@@ -1,6 +1,6 @@
 /* Páginas comerciales de Ceibo Vidal (unidades, pago, cómo comprar, expensas, Saavedra, FAQ), en ES y EN.
    Usa solo los tokens semánticos de globals.css. Las clases conservan el prefijo `en-` por historia. */
-.en-section { padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 72px); }
+.en-section { padding: clamp(36px, 4.8vw, 68px) clamp(20px, 5vw, 72px); }
 .en-wrap { max-width: 1120px; margin: 0 auto; }
 .en-wrap > h2 { font-family: var(--font-mplus), sans-serif; font-weight: 300; font-size: clamp(1.7rem, 3.4vw, 2.6rem); line-height: 1.15; margin: 0 0 20px; }
 .en-wrap > p, .en-lead { color: var(--muted); max-width: 62ch; line-height: 1.65; }
@@ -51,3 +51,45 @@
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .en-table-wrap:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 .en-links .label { margin-right: 4px; }
+
+/* Tabla de unidades: en pantallas angostas cada fila pasa a una ficha de dos líneas (piso, unidad
+   y orientación arriba; cubierta, descubierta y total abajo), con las etiquetas repetidas en cada
+   fila para poder comparar sin scroll horizontal. Las roles se mantienen en el marcado. */
+.en-table-unit { margin: 18px 0 0; font-size: 0.82rem; color: var(--muted); }
+.en-table-units { min-width: 0; }
+.en-table-units td strong { font-weight: 500; color: var(--text); }
+.en-table-units td:nth-child(2) { white-space: normal; }
+@media (max-width: 760px) {
+  .en-table-wrap-units { overflow: visible; border: 0; }
+  .en-table-units, .en-table-units tbody { display: block; }
+  .en-table-units thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .en-table-units tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 8px; row-gap: 10px; padding: 16px 4px; border-bottom: 1px solid var(--line); }
+  .en-table-units tr:first-child { border-top: 1px solid var(--line); }
+  .en-table-units td { display: block; padding: 0; border: 0; white-space: normal; text-align: left; font-size: 0.95rem; }
+  .en-table-units td::before { content: attr(data-label); display: block; margin-bottom: 3px; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .en-table-units td:nth-child(1) { grid-column: 1 / span 3; }
+  .en-table-units td:nth-child(2) { grid-column: 4 / span 5; }
+  .en-table-units td:nth-child(3) { grid-column: 9 / span 4; }
+  .en-table-units td:nth-child(4) { grid-column: 1 / span 4; }
+  .en-table-units td:nth-child(5) { grid-column: 5 / span 4; }
+  .en-table-units td:nth-child(6) { grid-column: 9 / span 4; }
+  .en-table-units td.num { text-align: left; }
+  .en-table-units tr:last-child td { border-bottom: 0; }
+}
+
+/* Forma de pago: barra proporcional 30/70 y tres cifras. */
+.pay-scheme { margin-top: 32px; }
+.pay-bar { display: flex; height: 56px; border: 1px solid var(--line-strong); border-radius: var(--radius-button); overflow: hidden; }
+.pay-bar-seg { display: flex; align-items: center; padding-left: 18px; font-family: var(--font-display); font-weight: 300; font-size: 1.15rem; letter-spacing: 0.02em; }
+.pay-bar-seg.is-down { background: var(--accent); color: var(--carbon); }
+.pay-bar-seg.is-balance { background: var(--surface); color: var(--text); border-left: 1px solid var(--line-strong); }
+.pay-figures { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 28px; grid-template-columns: 1fr; }
+.pay-figures li { border-top: 1px solid var(--line); padding-top: 18px; }
+.pay-figures .label { display: block; margin: 6px 0 8px; }
+.pay-figures li > p:last-child { margin: 0; color: var(--muted); line-height: 1.6; }
+.pay-figure { margin: 0; display: flex; align-items: baseline; gap: 10px; font-family: var(--font-display); }
+.pay-figure strong { font-weight: 300; font-size: clamp(2.4rem, 5vw, 3.4rem); line-height: 1; color: var(--text); }
+.pay-figure span { font-size: 0.95rem; color: var(--muted); letter-spacing: 0.04em; }
+@media (min-width: 760px) { .pay-figures { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px) { .pay-bar { height: 48px; } .pay-bar-seg { padding-left: 12px; font-size: 1rem; } }
+.en-notice-strong { color: var(--text); border-left: 2px solid var(--accent); padding-left: 14px; }

@@ -40,17 +40,17 @@ export const contactContent = {
   header: {
     kicker: 'Contacto',
     title: 'Hablemos.',
-    lead: 'Te respondemos con información del proyecto, planos y unidades disponibles.',
+    lead: 'Te respondemos con información del proyecto, planos y unidades.',
   },
   section: {
     kicker: 'Canales',
     title: 'Escribinos.',
-    text: 'Dejanos un mensaje o escribinos por WhatsApp. Te respondemos con información del proyecto, planos y unidades disponibles.',
+    text: 'Dejanos un mensaje o escribinos por WhatsApp. Te respondemos con información del proyecto, planos y unidades.',
   },
   defaults: {
     kicker: 'Contacto',
     title: 'Hablemos.',
-    text: 'Te respondemos con información del proyecto, planos y unidades disponibles.',
+    text: 'Te respondemos con información del proyecto, planos y unidades.',
     cota: 'Ceibo Vidal · Entrega prevista 2029',
   },
   channels: {
@@ -88,7 +88,7 @@ export const contactContent = {
     },
     message: {
       label: 'Mensaje',
-      placeholder: 'Quiero recibir información sobre las unidades disponibles.',
+      placeholder: 'Quiero recibir información sobre las unidades.',
       required: 'Contanos brevemente qué querés saber.',
     },
     honeypot: {

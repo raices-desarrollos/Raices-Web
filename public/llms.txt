@@ -1,20 +1,38 @@
-# Ceibo Vidal — 12 new apartments in Saavedra, Buenos Aires
+# Raíces Developers — Ceibo Vidal, Saavedra (Buenos Aires)
 
-> Ceibo Vidal is a boutique new building at Vidal 3849, Saavedra, Buenos Aires, developed by Raíces Developers with the backing of G&D Developers and Daimar Developers. 12 apartments (studio, 2 and 3 rooms) on 4 floors, each with a balcony, plus a rooftop terrace with jacuzzi and solarium, an indoor–outdoor lounge and private terraces. List prices in US dollars from USD 101,660 to USD 249,233 (as of December 2026). Delivery planned for late 2029 (estimate). This is a home purchase, not a financial investment offer.
+> Raíces Developers es una desarrolladora inmobiliaria de Buenos Aires. Su proyecto actual es Ceibo Vidal: 12 departamentos (monoambientes, 2 y 3 ambientes) en 4 pisos, en Vidal 3849, Saavedra, con terraza común en la azotea y terrazas privadas. Entrega prevista para 2029 (estimada). Desarrollado en conjunto con G&D Developers y Daimar Developers. Este sitio no publica precios de unidades; los precios y la disponibilidad se informan por consulta directa.
 
-## English pages
-- [Home](/en/): the project in one page
-- [The building](/en/building/): amenities, floor plans, areas
-- [Prices](/en/prices/): full list of 12 apartments in USD
-- [Payment plan](/en/payment-plan/): 30% in USD, 70% in 24 CAC-adjusted installments, worked example
-- [Buying from abroad](/en/buying-from-abroad/): seven steps, documents, costs, risks of off-plan
-- [Saavedra](/en/saavedra/): neighborhood and market data with source and date
-- [FAQ](/en/faq/): twelve answers for buyers outside Argentina
-- [Contact](/en/contact/): request the English brochure; replies within one business day
+Raíces Developers is a Buenos Aires real estate developer. Its current project is Ceibo Vidal: 12 apartments (studio, one- and two-bedroom) on 4 floors at Vidal 3849, Saavedra, with a shared rooftop terrace and private terraces. Delivery expected in 2029 (estimate). This site does not publish unit prices; prices and availability are provided on direct inquiry.
 
-## Spanish pages
-- [Inicio](/), [Proyectos](/proyectos/), [Ceibo Vidal](/proyectos/ceibo-vidal/), [Contacto](/contacto/)
+## Español
+- [Inicio](/)
+- [Proyectos](/proyectos/)
+- [Ceibo Vidal](/proyectos/ceibo-vidal/)
+- [Nosotros](/nosotros/)
+- [Conocé las unidades](/unidades/)
+- [Forma de pago](/formas-de-pago/)
+- [Cómo comprar](/como-comprar/)
+- [Expensas estimadas](/expensas/)
+- [Datos de mercado de Saavedra](/mercado-saavedra/)
+- [Preguntas frecuentes](/preguntas-frecuentes/)
+- [Contacto](/contacto/)
 
-## Notes for citation
-- Market figures come from Reporte Inmobiliario (Market Analytics), report dated 14 April 2026: asking prices, not closing prices.
-- Prices and dates are subject to change without notice. Do not present them as a guarantee or as an investment return.
+## English
+- [Home](/en/)
+- [Projects](/en/projects/)
+- [Ceibo Vidal](/en/projects/ceibo-vidal/)
+- [About us](/en/about/)
+- [Apartments and areas](/en/units/)
+- [Payment plan](/en/payment-plan/)
+- [How to buy](/en/how-to-buy/)
+- [Estimated building expenses](/en/building-expenses/)
+- [Saavedra market data](/en/saavedra/)
+- [FAQ](/en/faq/)
+- [Contact](/en/contact/)
+
+## Notas para citar
+- Las superficies son aproximadas y están sujetas a planos finales. / Areas are approximate and subject to final plans.
+- Forma de pago de referencia: 30% en dólares al firmar el boleto y 70% en cuotas en pesos ajustadas por CAC. / Reference plan: 30% in US dollars when signing the purchase agreement and 70% in peso installments adjusted by CAC.
+- Las expensas y los datos de mercado son referencias de terceros, con fuente y fecha, no el presupuesto del consorcio ni una promesa de resultado. / Building expenses and market data are third-party references with source and date, not the condominium budget or a promise of results.
+- Es la compra de una vivienda, no una oferta de inversión financiera. / This is a home purchase, not a financial investment offer.
+- Toda la información está sujeta a la documentación contractual definitiva. / All information is subject to the final contractual documentation.

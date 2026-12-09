@@ -574,10 +574,12 @@ p + p {
 
 .site-nav a:not(.button) {
   position: relative;
+  flex-shrink: 0;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: rgba(231, 224, 213, 0.94);
   transition: color var(--dur-fast) var(--ease);
 }
@@ -969,6 +971,10 @@ p + p {
   max-width: 42ch;
   margin-top: 22px;
   color: var(--text-soft);
+}
+
+.location-market {
+  margin: 28px 0 0;
 }
 
 .typology-program {
@@ -1537,6 +1543,11 @@ main > .contact-section:first-child {
   align-content: start;
 }
 
+.site-footer-kicker {
+  margin-top: 8px;
+  color: var(--accent);
+}
+
 .site-footer-nav a,
 .site-footer-bottom a {
   font-size: 11px;
@@ -1838,6 +1849,7 @@ body:has(.pj-hero):not(.wa-covered) .whatsapp-float:focus-visible {
   }
 
   .site-nav > a:not(.button),
+  .site-nav > .site-nav-cta,
   .site-nav .site-nav-mobile {
     opacity: 0;
     transform: translateY(24px);
@@ -1847,6 +1859,7 @@ body:has(.pj-hero):not(.wa-covered) .whatsapp-float:focus-visible {
   }
 
   .site-header.nav-active .site-nav > a:not(.button),
+  .site-header.nav-active .site-nav > .site-nav-cta,
   .site-header.nav-active .site-nav .site-nav-mobile {
     opacity: 1;
     transform: none;
@@ -1858,7 +1871,9 @@ body:has(.pj-hero):not(.wa-covered) .whatsapp-float:focus-visible {
   .site-nav > a:nth-child(1) { --n: 0; }
   .site-nav > a:nth-child(2) { --n: 1; }
   .site-nav > a:nth-child(3) { --n: 2; }
-  .site-nav .site-nav-mobile { --n: 3; }
+  .site-nav > a:nth-child(4) { --n: 3; }
+  .site-nav > a:nth-child(5) { --n: 4; }
+  .site-nav .site-nav-mobile { --n: 4; }
 
   /* Solo los ítems de navegación (hijos directos): iOS convierte el teléfono en un enlace y no
      debe heredar este tamaño. */
@@ -1888,8 +1903,35 @@ body:has(.pj-hero):not(.wa-covered) .whatsapp-float:focus-visible {
     display: none;
   }
 
-  .site-nav-cta {
+  /* El mismo botón del header, como fila del menú: en mobile no hay un enlace de texto aparte. */
+  .site-nav > .site-nav-cta {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    min-height: 0;
+    margin-left: 0;
+    padding: 17px 0;
+    border: 0;
+    border-bottom: var(--line-width) solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: 25px;
+    font-weight: 300;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    text-transform: none;
+    color: var(--text);
+  }
+
+  .site-nav > .site-nav-cta::before {
     display: none;
+  }
+
+  .site-nav > .site-nav-cta:hover,
+  .site-nav > .site-nav-cta:focus-visible {
+    border-color: transparent;
+    color: var(--blanco);
   }
 
   .site-nav .site-nav-mobile {

@@ -31,10 +31,14 @@ Esas claves no van al frontend. Un envío de prueba tiene que llegar al buzón y
 
 Los textos viven en `app/content/`. El detalle de lo que falta confirmar está en `docs/CONTENT_REVIEW.md`. Lo más urgente:
 
-- Superficies de Ceibo Vidal: la referencia comercial elegida para el diseño es la ficha redondeada (82 / 37 / 54 m²). La web sigue publicando 79,75 / 39,06 / 56,18 m² hasta la aprobación definitiva. No cambiar `typologies.units[].areas` sin esa autorización. Detalle en `docs/CONTENT_REVIEW.md`.
+- Superficies publicadas: 82 / 37 / 54 m². La nota de planos (82,37 / 36,92 / 54,26) no se publica. Detalle en `docs/CONTENT_REVIEW.md`.
 - Confirmar los programas de las tipologías A, B y C.
-- Decidir si se publica el esquema comercial 30/70 (hoy está en `app/content/ceibo-vidal.ts` y no se renderiza).
-- Confirmar las frases adaptadas de Home, Proyectos, Ceibo y Nosotros listadas en ese documento.
+- El esquema 30/70 ya está publicado en Forma de pago (24 cuotas de referencia, entrega 2029).
+- Revisión legal de las afirmaciones contractuales visibles (cesión del boleto, comisión, gastos, precancelación, CAC y tipo de cambio). Lista en `docs/pending-legal/README.md`.
+- Política de privacidad: el borrador en español no está aprobado y no hay versión en inglés.
+- Probar el registro de interés, en español y en inglés, contra el Worker y la planilla reales. Los tests actuales usan un endpoint simulado.
+- Decidir si el 404 pasa a ser bilingüe. Hoy es solo español y depende de `experimental.globalNotFound`.
+- Revisión editorial en inglés por un hablante nativo. El brochure de venta sigue solo en español.
 - Confirmar si el teléfono visible se escribe sin el 9 (`+54 11 3699-4200`). El enlace de WhatsApp ya usa `5491136994200`.
 - Completar LinkedIn e Instagram en `app/content/contact.ts`. Mientras las URLs estén vacías, esos botones no se muestran.
 

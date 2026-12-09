@@ -12,6 +12,8 @@ const nextConfig = {
   // es lo que un hosting estático como GitHub Pages resuelve sin configuración.
   trailingSlash: true,
   images: { unoptimized: true },
+  // Hay un layout raíz por idioma (<html lang> correcto en el HTML estático): el 404 vive en app/global-not-found.jsx.
+  experimental: { globalNotFound: true },
   ...(basePath && { basePath, assetPrefix: basePath }),
 };
 
