@@ -1,18 +1,19 @@
 import Link from 'next/link';
-import { ui } from '@/content/shared';
+import { getContent } from '@/content/i18n';
 import { Cota, Picture } from '../Primitives';
 import ProjectMark from '../ProjectMark';
 import RevealLines from '../RevealLines';
-import { ArrowUpRightIcon, DownloadIcon } from '../Icons';
+import { DownloadIcon } from '../Icons';
 
 /**
  * Hero de la página del proyecto: dos paneles de ancho igual. A la izquierda la ficha sobre
  * Carbón; a la derecha la fachada vertical a sangre hasta el borde, que se descubre con la
  * cortina. En mobile la fachada va arriba y el texto debajo. Acciones: primaria (Solicitar
- * información), dos secundarias equivalentes (carpeta de venta y precios) y un enlace
- * terciario hacia las tipologías. Precios abre /ceibo/precios en otra pestaña.
+ * información), «Unidades disponibles» hacia `/unidades`, la carpeta de venta como secundaria y un
+ * enlace terciario hacia las tipologías. La lista externa de precios NO se enlaza desde acá.
  */
-export default function ProjectHero({ entry }) {
+export default function ProjectHero({ entry, locale = 'es' }) {
+  const { ui } = getContent(locale);
   return (
     <section className="pj-hero" id="inicio" aria-labelledby="hero-title">
       <div className="pj-hero-copy">
@@ -27,7 +28,12 @@ export default function ProjectHero({ entry }) {
               →
             </span>
           </Link>
-          {entry.brochure || entry.prices ? (
+          {entry.hero.unitsCta ? (
+            <Link className="button" href={entry.hero.unitsCta.href}>
+              {entry.hero.unitsCta.label}
+            </Link>
+          ) : null}
+          {entry.brochure ? (
             <div className="pj-hero-secondary">
               {entry.brochure ? (
                 <Link
@@ -38,17 +44,6 @@ export default function ProjectHero({ entry }) {
                   data-download="brochure">
                   {entry.brochure.label}
                   <DownloadIcon />
-                </Link>
-              ) : null}
-              {entry.prices ? (
-                <Link
-                  className="button"
-                  href={entry.prices.href}
-                  target="_blank"
-                  rel="noopener"
-                  data-prices={entry.prices.alias}>
-                  {entry.prices.label}
-                  <ArrowUpRightIcon size={12} className="external-icon" />
                 </Link>
               ) : null}
             </div>

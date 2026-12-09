@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { leadContent } from '@/content/leads';
+import { getLeadContent } from '@/content/lead-content';
 import InterestFlow from './InterestFlow';
 
 const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
@@ -15,7 +15,7 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
  * ingreso directo), por eso el fondo no se inertiza con `main.inert` sino hermano por hermano.
  * Escritorio: ventana amplia sobre un fondo atenuado. Mobile: pantalla completa.
  */
-export default function InterestDialog({ open, initialOpen, onRequestClose, returnFocusRef, lead, projectName, projectHref, brochureHref }) {
+export default function InterestDialog({ open, initialOpen, onRequestClose, returnFocusRef, lead, projectName, projectHref, brochureHref, locale = 'es' }) {
   const layerRef = useRef(null);
   const dialogRef = useRef(null);
   const firstRender = useRef(true);
@@ -131,7 +131,7 @@ export default function InterestDialog({ open, initialOpen, onRequestClose, retu
         className="interest-dialog lead-section-light"
         role="dialog"
         aria-modal="true"
-        aria-label={leadContent.flow.aria(projectName)}
+        aria-label={getLeadContent(locale).flow.aria(projectName)}
         tabIndex={-1}
         onKeyDown={onKeyDown}
       >
@@ -142,6 +142,7 @@ export default function InterestDialog({ open, initialOpen, onRequestClose, retu
           projectHref={projectHref}
           brochureHref={brochureHref}
           onRequestClose={onRequestClose}
+          locale={locale}
         />
       </div>
     </div>

@@ -1,10 +1,10 @@
-import { aboutContent } from '@/content/about';
+import { getContent } from '@/content/i18n';
 import { SectionHeader } from '../Primitives';
 import RevealLines from '../RevealLines';
 
 /** Filosofía de Raíces: naturaleza como decisión de proyecto. */
-export default function Philosophy() {
-  const { philosophy } = aboutContent;
+export default function Philosophy({ locale = 'es' }) {
+  const { philosophy } = getContent(locale).about;
 
   return (
     <section className="section section-alt" id="filosofia" aria-labelledby="filosofia-title">
@@ -15,7 +15,7 @@ export default function Philosophy() {
           <RevealLines
             as="h2"
             id="filosofia-title"
-            lines={['La confianza se gana', 'cumpliendo.']}
+            lines={philosophy.titleLines}
             lineClassNames={['', 'title-stroke-line']}
           />
         </div>

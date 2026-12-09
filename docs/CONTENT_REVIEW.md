@@ -1,6 +1,14 @@
 # Registro de contenido — pendientes de validación
 
-Nada de esta lista se resolvió por suposición. Lo que sigue publicado es el dato que ya estaba en la web, o una cita de la carpeta cuando no había conflicto numérico.
+Nada de esta lista se resolvió por suposición. Las tablas de más abajo conservan el historial de la discrepancia. El estado publicado es el de diciembre 2026.
+
+## Estado publicado (diciembre 2026)
+
+- **Superficies.** La web muestra el juego redondeado de la carpeta: 3 ambientes 71 + 11 = 82 m², monoambiente 34 + 3 = 37 m², 2 ambientes 48 + 6 = 54 m² (`app/content/commercial/units-data.js` y las tipologías de `ceibo-vidal.ts`). Los metros precisos anteriores (79,75 / 39,06 / 56,18) ya no se publican. La nota de planos (82,37 / 36,92 / 54,26) tampoco.
+- **Superficie ponderada.** El propietario confirmó los valores, y no se publican.
+- **Forma de pago.** Publicada en `/formas-de-pago`: 30% de anticipo en dólares al boleto, 70% en cuotas en pesos ajustadas por CAC, 24 cuotas de referencia. Sin ejemplo en dólares. Entrega prevista 2029. Cocheras: 6.
+- **Mercado.** USD 2.890 es el valor que La Nación (27/10/2026) atribuye a un 2 ambientes en Saavedra, con datos de Zonaprop. El PDF original de Zonaprop no se pudo verificar.
+- **Expensas.** Referencia de mercado de mayo de 2026, no una proyección de 2029.
 
 ## Superficies
 
@@ -42,8 +50,8 @@ Notas de la auditoría:
 - Las diferencias no tienen un sentido único (la web es mayor en B y C, menor en A): no es un simple redondeo ni un desfase constante.
 - La carpeta aclara que el 4° piso ajusta levemente las superficies. La web publica un solo juego por tipología.
 - **Decisión comercial (28/10/2026):** la referencia comercial principal para el diseño son las superficies redondeadas de la carpeta: **3 ambientes 82 m², monoambiente 37 m², 2 ambientes 54 m²**. Las precisas de la nota de planos (82,37 / 36,92 / 54,26 m²) quedan documentadas aquí y no reemplazan automáticamente las cifras destacadas.
-- **Los datos publicados NO se modifican todavía.** La web sigue mostrando 79,75 / 39,06 / 56,18 m² hasta la aprobación comercial definitiva. No cambiar `typologies.units[].areas` sin autorización.
-- Validación comercial: **PENDIENTE** para las tres tipologías. Ningún dato queda como «validado».
+- **Publicado en diciembre 2026:** el juego redondeado (82 / 37 / 54). Ver «Estado publicado» arriba. Los metros precisos de la web anterior quedan solo como historial de esta nota.
+- Validación comercial de la nota de planos (82,37 / 36,92 / 54,26): sigue sin publicarse.
 - Cuando se apruebe un juego, se cambia solo `typologies.units[].areas` en `ceibo-vidal.ts` (y `README.md`, `scripts/generate_presentation.py` y `WEBSITE_REDESIGN_PLAN.md` §5.2.5 si corresponde).
 
 
@@ -76,16 +84,11 @@ La ficha visible comprime datos de la carpeta en cuatro campos: PB + 4, 12 unida
 
 ## Condiciones comerciales
 
-Guardadas en `app/content/ceibo-vidal.ts` (`commercial`) y **no renderizadas**:
-
-- Título: «Un esquema simple, en pesos.»
-- Anticipo del 30% al boleto.
-- 70% en 18 cuotas en pesos, ajustadas por CAC.
-- Entrega prevista para 2029.
+La forma de pago publicada vive en `app/content/commercial/{es,en}.js` (`payment`): 30% de anticipo en dólares al firmar el boleto, 70% en cuotas en pesos ajustadas por CAC, 24 cuotas de referencia (confirmado por el propietario), entrega prevista para 2029. El bloque `commercial` sin renderizar de `ceibo-vidal.ts` (que decía 18 cuotas) se eliminó.
 
 La carpeta también tiene lista de precios de preventa (octubre 2026) y una comparativa de mercado, en páginas restringidas. No se publicaron montos, USD/m² ni porcentajes de diferencia con la zona.
 
-**Pendiente:** decidir si el esquema 30/70 se muestra en la ficha. Hoy la sección sigue oculta, como estaba.
+El esquema 30/70 está publicado en `/formas-de-pago` y `/en/payment-plan`, no dentro de la ficha del proyecto.
 
 ## Contacto
 

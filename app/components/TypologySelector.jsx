@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ui } from '@/content/shared';
+import { usePathname } from 'next/navigation';
+import { chrome } from '../content/chrome';
+import { localeOfPath } from '../content/locales';
 import { Picture } from './Primitives';
 /**
  * Selector de tipologías (Plan 5.2.6 / M12). Las tres fichas están en el HTML (SEO y sin JS); el
@@ -15,6 +17,7 @@ import { Picture } from './Primitives';
  * - Mobile: la barra se desplaza en horizontal y centra la pestaña activa.
  */
 export default function TypologySelector({ units, renderNote, formHref = '#consultas' }) {
+  const { ui } = chrome[localeOfPath(usePathname() || '/')];
   const [active, setActive] = useState(0);
   const tabRefs = useRef([]);
   const listRef = useRef(null);

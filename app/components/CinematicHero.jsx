@@ -1,7 +1,5 @@
 import Link from 'next/link';
-import { homeContent } from '@/content/home';
-import { featuredProject } from '@/content/projects';
-import { routes } from '@/content/shared';
+import { getContent } from '@/content/i18n';
 import { Picture } from './Primitives';
 import HeroBase from './HeroBase';
 import RevealLines from './RevealLines';
@@ -9,12 +7,13 @@ import RevealLines from './RevealLines';
 /**
  * Hero institucional a pantalla: el edificio arriba, el texto apoyado sobre el plano de la vereda,
  * donde la fotografía ya se funde en Carbón (Plan M02). H1 en dos líneas explícitas (RevealLines
- * static: sin medición, sin CLS) y una sola acción editorial hacia Ceibo Vidal. La nota del
+ * static: sin medición, sin CLS), la acción editorial hacia Ceibo Vidal y «Unidades disponibles». La nota del
  * render y el contacto viven en `HeroBase`, la línea de suelo de la primera pantalla.
  * Si existe NEXT_PUBLIC_HERO_VIDEO, el video corre silencioso sobre la misma imagen.
  */
-export default function CinematicHero() {
-  const { hero } = homeContent;
+export default function CinematicHero({ locale = 'es' }) {
+  const { home, featuredProject, routes } = getContent(locale);
+  const { hero } = home;
 
   return (
     <section className="cine-hero" aria-labelledby="hero-title">
@@ -48,15 +47,18 @@ export default function CinematicHero() {
         <p className="hero-lead hero-anim">{hero.lead}</p>
         <div className="hero-actions hero-anim">
           <Link className="button button-arrow" href={routes.project(featuredProject.slug)}>
-            {homeContent.featured.link.label}
+            {home.featured.link.label}
             <span className="button-arrow-icon" aria-hidden="true">
               →
             </span>
           </Link>
+          <Link className="button" href={hero.unitsCta.href}>
+            {hero.unitsCta.label}
+          </Link>
         </div>
       </div>
 
-      <HeroBase note={hero.media.note} />
+      <HeroBase note={hero.media.note} locale={locale} />
     </section>
   );
 }

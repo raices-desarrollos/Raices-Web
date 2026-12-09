@@ -2,7 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { ui } from '@/content/shared';
+import { chrome } from '../content/chrome';
+import { localeOfPath } from '../content/locales';
 import WhatsAppLink from './WhatsAppLink';
 
 /** CTAs que cuentan como "ya hay un WhatsApp a la vista". El menú móvil y el hero no entran. */
@@ -14,7 +15,9 @@ const VISIBLE_CTA = 'a[data-wa-source]:not([data-wa-source="floating"]):not([dat
  * cuanto sale; el contacto rápido nunca deja de estar a un scroll de distancia.
  */
 export default function WhatsAppButton() {
-  const pathname = usePathname();
+  const pathname = usePathname() || '/';
+  const { ui, whatsappMessage } = chrome[localeOfPath(pathname)];
+  const label = ui.whatsapp.consultLabel;
 
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined;
@@ -44,13 +47,14 @@ export default function WhatsAppButton() {
   // `aside` con nombre: el acceso flotante queda dentro de un landmark (axe: region) y sin
   // alterar su posicionamiento (el enlace sigue siendo `position: fixed`).
   return (
-    <aside aria-label={ui.whatsapp.consultLabel} className="whatsapp-float-region">
+    <aside aria-label={label} className="whatsapp-float-region">
       <WhatsAppLink
         source="floating"
+        message={whatsappMessage}
         className="whatsapp-float"
         iconSize={24}
-        aria-label={ui.whatsapp.consultLabel}
-        title={ui.whatsapp.consultLabel}
+        aria-label={label}
+        title={label}
       />
     </aside>
   );

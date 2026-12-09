@@ -1,4 +1,4 @@
-import { routes } from '@/content/shared';
+import { getContent } from '@/content/i18n';
 import ProjectHero from './sections/ProjectHero';
 import IntroBand from './sections/IntroBand';
 import Project from './sections/Project';
@@ -16,10 +16,11 @@ import InterestProvider from './InterestProvider';
  * segunda es la misma página con el registro de interés ya abierto (`initialInterestOpen`), de modo
  * que el modal aparece sobre el proyecto sin ningún clic al entrar desde un enlace compartido.
  */
-export default function ProjectPageBody({ entry, initialInterestOpen = false }) {
+export default function ProjectPageBody({ entry, initialInterestOpen = false, locale = 'es' }) {
+  const { routes } = getContent(locale);
   const content = (
     <>
-      <ProjectHero entry={entry} />
+      <ProjectHero entry={entry} locale={locale} />
       {entry.intro ? <IntroBand label={entry.intro.label} items={entry.intro.items} /> : null}
       {entry.architecture ? <Project content={entry.architecture} /> : null}
       {entry.gallery ? <ProjectGallery items={entry.gallery.items} title={entry.gallery.title} /> : null}
@@ -32,6 +33,7 @@ export default function ProjectPageBody({ entry, initialInterestOpen = false }) 
       ) : null}
       {entry.contact ? (
         <Contact
+          locale={locale}
           id={entry.contact.id}
           kicker={entry.contact.kicker}
           title={entry.contact.title}
@@ -51,7 +53,8 @@ export default function ProjectPageBody({ entry, initialInterestOpen = false }) 
       projectName={entry.name}
       projectHref={routes.project(entry.slug)}
       brochureHref={entry.brochure?.href}
-      initialOpen={initialInterestOpen}>
+      initialOpen={initialInterestOpen}
+      locale={locale}>
       {content}
     </InterestProvider>
   );

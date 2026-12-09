@@ -1,6 +1,8 @@
 # Auditoría preproducción — Raíces Web
 
-Fecha: 29/10/2026. Solo análisis. No se modificó código, no se instalaron dependencias y no hubo deploy.
+Fecha: 29/10/2026. Registro histórico. Las superficies, la forma de pago y los pendientes vigentes están en `docs/CONTENT_REVIEW.md` y `docs/PROXIMOS_PASOS.md`.
+
+Solo análisis. No se modificó código, no se instalaron dependencias y no hubo deploy.
 
 Producción confirmada: **https://www.raices.dev/** en **Vercel**, con el repo en GitHub. GitHub Pages no es el hosting de producción. El workflow `.github/workflows/deploy.yml` puede quedar como espejo, no como el sitio oficial.
 

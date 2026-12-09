@@ -1,5 +1,5 @@
-import { contact, contactContent, social } from '@/content/contact';
-import { ui } from '@/content/shared';
+import { contact, social } from '@/content/contact';
+import { getContent } from '@/content/i18n';
 import { mailtoHref } from '../../lib/contact';
 import ContactForm from '../ContactForm';
 import { InstagramIcon, LinkedInIcon } from '../Icons';
@@ -12,15 +12,22 @@ import WhatsAppLink from '../WhatsAppLink';
  * Se usa en /contacto y, con otro título, al pie de cada proyecto.
  */
 export default function Contact({
+  locale = 'es',
   id = 'contacto',
-  kicker = contactContent.defaults.kicker,
-  title = contactContent.defaults.title,
-  text = contactContent.defaults.text,
-  cota = contactContent.defaults.cota,
+  kicker,
+  title,
+  text,
+  cota,
   defaultSubject,
   headingLevel = 'h2',
   whatsappSource = 'contact',
 }) {
+  const { contactContent, ui, whatsappMessage } = getContent(locale);
+  const defaults = contactContent.defaults;
+  kicker = kicker ?? defaults.kicker;
+  title = title ?? defaults.title;
+  text = text ?? defaults.text;
+  cota = cota === undefined ? defaults.cota : cota;
   const Heading = headingLevel;
   const socialLinks = [
     social.linkedin && { href: social.linkedin, label: contactContent.channels.linkedinLabel, Icon: LinkedInIcon },
@@ -36,7 +43,7 @@ export default function Contact({
           <p className="reveal">{text}</p>
 
           <div className="contact-actions reveal">
-            <WhatsAppLink source={whatsappSource} className="button button-large">
+            <WhatsAppLink source={whatsappSource} message={whatsappMessage} className="button button-large">
               {ui.whatsapp.consultLabel}
             </WhatsAppLink>
             <a
@@ -47,7 +54,7 @@ export default function Contact({
               <span className="label">{contactContent.channels.phoneLabel}</span>
               <span>{contact.whatsappDisplay}</span>
             </a>
-            <a className="contact-line" href={mailtoHref()}>
+            <a className="contact-line" href={mailtoHref({ subject: contactContent.mailto.defaultSubject })}>
               <span className="label">{contactContent.channels.emailLabel}</span>
               <span>{contact.email}</span>
             </a>

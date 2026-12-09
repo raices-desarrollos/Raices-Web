@@ -14,6 +14,9 @@ tmp-qa/
 # Capturas y videos de QA (pesados)
 /docs/qa/
 
+# Artefacto incremental de TypeScript
+tsconfig.tsbuildinfo
+
 # Credenciales: nunca versionar claves de cuentas de servicio
 /secrets/
 *service-account*.json

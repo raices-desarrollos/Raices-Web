@@ -24,6 +24,8 @@ export const aboutContent = {
     sectionLabel: 'Qué creemos',
     kicker: '',
     title: 'La confianza se gana cumpliendo.',
+    /** Líneas del titular (la segunda va con trazo). */
+    titleLines: ['La confianza se gana', 'cumpliendo.'],
     paragraphs: [
       'Comprar una propiedad es una de las decisiones más importantes en la vida de una persona. Detrás de cada unidad hay años de trabajo, ahorro, esfuerzo y expectativas.',
       'Por eso, entendemos que construir también es asumir una responsabilidad con quienes confían en nosotros.',

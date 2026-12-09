@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { homeContent } from '@/content/home';
-import { routes } from '@/content/shared';
+import { getContent } from '@/content/i18n';
 import ProjectCarousel from './ProjectCarousel';
 import ProjectMark from './ProjectMark';
 
@@ -9,10 +8,11 @@ import ProjectMark from './ProjectMark';
  * del texto vigente y CTA) y, debajo, la galería horizontal como adelanto visual. El detalle
  * completo (renders, planos, tipologías) vive en /proyectos/ceibo-vidal.
  */
-export default function FeaturedProject({ project }) {
+export default function FeaturedProject({ project, locale = 'es' }) {
+  const { home, routes } = getContent(locale);
   const href = routes.project(project.slug);
   const items = [...project.homeGallery].sort((a, b) => a.order - b.order);
-  const { featured } = homeContent;
+  const { featured } = home;
 
   return (
     <section className="featured-chapter" id="proyecto-destacado" aria-labelledby="featured-title">
@@ -23,12 +23,14 @@ export default function FeaturedProject({ project }) {
         </div>
         <div className="featured-intro reveal">
           <p className="featured-text">{project.homeParagraphs[1]}</p>
-          <Link className="button button-arrow" href={href}>
-            {featured.cta}
-            <span className="button-arrow-icon" aria-hidden="true">
-              →
-            </span>
-          </Link>
+          <div className="featured-actions">
+            <Link className="button button-arrow" href={href}>
+              {featured.cta}
+              <span className="button-arrow-icon" aria-hidden="true">
+                →
+              </span>
+            </Link>
+          </div>
         </div>
       </div>
       <ProjectCarousel items={items} />

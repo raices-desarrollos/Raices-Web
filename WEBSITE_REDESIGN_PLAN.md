@@ -1,7 +1,7 @@
 # WEBSITE_REDESIGN_PLAN — Raíces Developers
 
 Plan maestro de rediseño del sitio institucional de Raíces Developers y de la página de Ceibo Vidal.
-Fase: investigación, dirección de arte y planificación. **No se implementó código.** Este documento es la fuente de verdad para la fase de implementación (ejecutada por otro agente) y está escrito para que cada decisión pueda ejecutarse sin improvisar.
+Fase: investigación, dirección de arte y planificación. **No se implementó código.** Es el plan de esa fase, no el inventario actual del sitio: superficies, forma de pago y pendientes vigentes están en `docs/CONTENT_REVIEW.md`.
 
 - Fecha: 28/10/2026 · **Revisión 2** (dirección creativa cerrada; ver "Registro de cambios" al final)
 - Estado: dirección de arte, tipografía, gestos de motion, galería, selector de tipologías y scroll nativo **aprobados**. Decisiones P01–P14 resueltas en §18.

@@ -1,7 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { brand, ui } from '@/content/shared';
+import { brand } from '@/content/shared';
+import { usePathname } from 'next/navigation';
+import { chrome } from '../content/chrome';
+import { localeOfPath } from '../content/locales';
+
 
 const STORAGE_KEY = 'raices-intro-seen';
 
@@ -33,6 +37,7 @@ const SKIP_RELEASE_MS = HERO_RELEASE_MS - CURTAIN_START_MS; // 200
  * `role="dialog"`: es decorativa, y desde `done` (1350 ms) ya no bloquea scroll ni clics.
  */
 export default function LogoIntro() {
+  const { ui } = chrome[localeOfPath(usePathname() || '/')];
   const [mounted, setMounted] = useState(true);
   const [phase, setPhase] = useState('idle'); // idle | running | leaving
   const timers = useRef([]);

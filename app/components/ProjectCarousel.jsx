@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ui } from '@/content/shared';
+import { usePathname } from 'next/navigation';
+import { chrome } from '../content/chrome';
+import { localeOfPath } from '../content/locales';
 
 const DURATION = 560;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -90,7 +92,7 @@ export default function ProjectCarousel({ items }) {
     }
   };
 
-  const { carousel } = ui;
+  const { carousel } = chrome[localeOfPath(usePathname() || '/')].ui;
 
   return (
     <div className="pc" role="region" aria-roledescription="carrusel" aria-label={carousel.label}>

@@ -1,0 +1,38 @@
+# Raíces Developers — Ceibo Vidal, Saavedra (Buenos Aires)
+
+> Raíces Developers es una desarrolladora inmobiliaria de Buenos Aires. Su proyecto actual es Ceibo Vidal: 12 departamentos (monoambientes, 2 y 3 ambientes) en 4 pisos, en Vidal 3849, Saavedra, con terraza común en la azotea y terrazas privadas. Entrega prevista para 2029 (estimada). Desarrollado en conjunto con G&D Developers y Daimar Developers. Este sitio no publica precios de unidades; los precios y la disponibilidad se informan por consulta directa.
+
+Raíces Developers is a Buenos Aires real estate developer. Its current project is Ceibo Vidal: 12 apartments (studio, one- and two-bedroom) on 4 floors at Vidal 3849, Saavedra, with a shared rooftop terrace and private terraces. Delivery expected in 2029 (estimate). This site does not publish unit prices; prices and availability are provided on direct inquiry.
+
+## Español
+- [Inicio](/)
+- [Proyectos](/proyectos/)
+- [Ceibo Vidal](/proyectos/ceibo-vidal/)
+- [Nosotros](/nosotros/)
+- [Conocé las unidades](/unidades/)
+- [Forma de pago](/formas-de-pago/)
+- [Cómo comprar](/como-comprar/)
+- [Expensas estimadas](/expensas/)
+- [Datos de mercado de Saavedra](/mercado-saavedra/)
+- [Preguntas frecuentes](/preguntas-frecuentes/)
+- [Contacto](/contacto/)
+
+## English
+- [Home](/en/)
+- [Projects](/en/projects/)
+- [Ceibo Vidal](/en/projects/ceibo-vidal/)
+- [About us](/en/about/)
+- [Apartments and areas](/en/units/)
+- [Payment plan](/en/payment-plan/)
+- [How to buy](/en/how-to-buy/)
+- [Estimated building expenses](/en/building-expenses/)
+- [Saavedra market data](/en/saavedra/)
+- [FAQ](/en/faq/)
+- [Contact](/en/contact/)
+
+## Notas para citar
+- Las superficies son aproximadas y están sujetas a planos finales. / Areas are approximate and subject to final plans.
+- Forma de pago de referencia: 30% en dólares al firmar el boleto y 70% en cuotas en pesos ajustadas por CAC. / Reference plan: 30% in US dollars when signing the purchase agreement and 70% in peso installments adjusted by CAC.
+- Las expensas y los datos de mercado son referencias de terceros, con fuente y fecha, no el presupuesto del consorcio ni una promesa de resultado. / Building expenses and market data are third-party references with source and date, not the condominium budget or a promise of results.
+- Es la compra de una vivienda, no una oferta de inversión financiera. / This is a home purchase, not a financial investment offer.
+- Toda la información está sujeta a la documentación contractual definitiva. / All information is subject to the final contractual documentation.

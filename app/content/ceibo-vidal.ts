@@ -169,9 +169,10 @@ export const ceiboVidalContent = {
   cover: facade,
   renderNote,
   seo: {
-    title: 'Ceibo Vidal | Departamentos en Saavedra',
-    description: 'Ceibo Vidal, Vidal 3849, Saavedra. 12 unidades de 1, 2 y 3 ambientes. Entrega prevista para 2029.',
-    ogTitle: 'Ceibo Vidal | Departamentos en Saavedra',
+    title: 'Ceibo Vidal | 12 departamentos en Saavedra, Buenos Aires',
+    description:
+      'Ceibo Vidal, Vidal 3849, Saavedra. 12 departamentos de 1, 2 y 3 ambientes, con terraza común con jacuzzi y solárium. Entrega prevista para 2029.',
+    ogTitle: 'Ceibo Vidal | 12 departamentos en Saavedra, Buenos Aires',
   },
   hero: {
     lead: 'En un barrio en crecimiento, conectado y con identidad, decidimos dejar nuestras propias raíces.',
@@ -180,6 +181,8 @@ export const ceiboVidalContent = {
       label: 'Solicitar información',
       href: `${routes.contact}?asunto=${encodeURIComponent('Ceibo Vidal')}&mensaje=${encodeURIComponent('Quiero recibir información sobre el proyecto Ceibo Vidal')}#formulario`,
     },
+    /** Superficies de las 12 unidades, sin precios (la lista comercial vive en un sitio externo). */
+    unitsCta: { label: 'Unidades disponibles', href: routes.units },
   },
   /**
    * Carpeta de venta. Todos los accesos del sitio (hero, registro de interés, gracias) apuntan a
@@ -202,8 +205,11 @@ export const ceiboVidalContent = {
     ),
   },
   /**
-   * Lista de precios y disponibilidad. El hero apunta a `href` (/ceibo/precios), que redirige a
-   * `destination`. El sitio externo sigue siendo la fuente comercial: acá no se replica.
+   * Lista de precios y disponibilidad (sitio externo). Es la ÚNICA fuente de precios de Ceibo Vidal:
+   * el sitio institucional no publica precios, USD/m² ni disponibilidad en ningún idioma.
+   * `/ceibo/precios` sigue redirigiendo a `destination` (enlace que se comparte a mano, por
+   * WhatsApp), pero NINGÚN botón ni enlace público del sitio apunta a él. No volver a renderizar
+   * `prices.label` ni `prices.href` en componentes.
    */
   prices: {
     label: 'Ver precios y disponibilidad',
@@ -224,10 +230,11 @@ export const ceiboVidalContent = {
   architecture: {
     sectionLabel: 'El proyecto',
     kicker: 'Ceibo Vidal',
-    title: 'Sobre el proyecto',
+    title: 'Doce departamentos. Una dirección en Saavedra.',
     paragraphs: [
       'En un barrio en crecimiento, conectado y con identidad, decidimos dejar nuestras propias raíces.',
       'Ceibo Vidal es un edificio que se propone lograr el balance perfecto entre ciudad y aire libre.',
+      'Pequeño por diseño: doce departamentos en cuatro pisos, tres por piso, cada uno con su balcón.',
     ],
     band: facadeClose,
     characteristics: [
@@ -291,7 +298,7 @@ export const ceiboVidalContent = {
   green: {
     sectionLabel: 'Aire libre',
     kicker: 'Ceibo Vidal',
-    title: 'Terraza común.',
+    title: 'Espacio para vivir al aire libre, en plena ciudad.',
     features: [
       {
         id: 'terrace',
@@ -382,7 +389,7 @@ export const ceiboVidalContent = {
   location: {
     sectionLabel: 'Ubicación',
     kicker: 'Vidal 3849 · Saavedra',
-    intro: '¿Por qué Saavedra?',
+    intro: 'Parques, cafés y conexiones rápidas.',
     lead: 'Un barrio tranquilo, verde y conectado, donde la naturaleza convive con comercios, servicios y espacios de encuentro, en pleno corredor norte de CABA.',
     points: [
       {
@@ -409,6 +416,7 @@ export const ceiboVidalContent = {
       alt: 'Mapa ilustrado de Saavedra con la ubicación de Ceibo Vidal sobre Vidal, cerca del Boulevard García del Río, el Parque Saavedra, Av. Cabildo, el Shopping DOT y la estación Congreso de Tucumán del Subte D',
     },
     mapCota: 'Saavedra · CABA',
+    market: { label: 'Datos de mercado de Saavedra', href: routes.market },
   },
   partners: {
     label: 'Desarrollado en conjunto con',
@@ -423,7 +431,7 @@ export const ceiboVidalContent = {
     id: 'consultas',
     kicker: 'Siguiente paso',
     title: 'Coordiná tu reunión.',
-    text: 'Unidades disponibles y forma de pago. Un solo canal.',
+    text: 'Unidades y formas de pago. Un solo canal.',
     note: 'Material comercial. Renders de referencia.',
     defaultSubject: 'Ceibo Vidal',
   },
@@ -502,18 +510,26 @@ export const ceiboVidalContent = {
       unavailable: 'facade',
     },
   },
-  /**
-   * Forma de pago de la carpeta comercial. No se publica: la sección no está en la web.
-   * No incluye montos de preventa ni comparativa de mercado.
-   */
-  commercial: {
-    published: false,
-    title: 'Un esquema simple, en pesos.',
-    text: 'Un anticipo al firmar y el saldo en cuotas durante la obra, ajustadas por CAC.',
-    advance: '30% de anticipo al boleto.',
-    balance: '70% restante en 18 cuotas.',
-    adjustment: 'Cuotas en pesos ajustadas por CAC.',
-    delivery: 'Entrega prevista para 2029.',
-  },
   pageCanonical: `${routes.project('ceibo-vidal')}/`,
+} as const;
+
+/**
+ * Imágenes reales del proyecto, reutilizadas por la versión en inglés (`content/en/ceibo-vidal.ts`):
+ * mismas rutas y dimensiones, con el texto alternativo traducido.
+ */
+export const ceiboShots = {
+  facade,
+  facadeClose,
+  facadeZoom,
+  terrace,
+  sum,
+  hallGarden,
+  hallEntrance,
+  parking,
+  renderTres,
+  renderMono,
+  renderDos,
+  renderNote,
+  plateNote,
+  referenceNote,
 } as const;

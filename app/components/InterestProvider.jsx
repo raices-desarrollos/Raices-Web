@@ -26,7 +26,7 @@ const trimSlash = (path) => path.replace(/\/+$/, '');
  *   que Atrás sigue saliendo hacia donde venía la persona (WhatsApp) y no queda un callejón.
  * Next integra `history.pushState/replaceState` nativos con su router.
  */
-export default function InterestProvider({ lead, projectName, projectHref, brochureHref, initialOpen = false, children }) {
+export default function InterestProvider({ lead, projectName, projectHref, brochureHref, initialOpen = false, locale = 'es', children }) {
   const [open, setOpen] = useState(initialOpen);
   const [mounted, setMounted] = useState(initialOpen); // una vez abierto, el flujo queda montado
   const pushed = useRef(false);
@@ -82,6 +82,7 @@ export default function InterestProvider({ lead, projectName, projectHref, broch
           projectName={projectName}
           projectHref={projectHref}
           brochureHref={brochureHref}
+          locale={locale}
         />
       ) : null}
     </InterestContext.Provider>

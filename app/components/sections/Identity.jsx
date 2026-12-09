@@ -1,6 +1,6 @@
-import { aboutContent } from '@/content/about';
+import { getContent } from '@/content/i18n';
 
-export default function Identity({ content = aboutContent.identity }) {
+export default function Identity({ locale = 'es', content = getContent(locale).about.identity }) {
   const id = content.id || 'identidad';
 
   return (

@@ -1,11 +1,19 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { contact } from '@/content/contact';
-import { featuredProject, projects } from '@/content/projects';
-import { brand, navItems, routes, ui } from '@/content/shared';
+import { featuredProject } from '@/content/projects';
+import { brand } from '@/content/shared';
 import { mailtoHref, whatsappHref } from '../lib/contact';
+import { chrome } from '../content/chrome';
+import { localeOfPath } from '../content/locales';
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const pathname = usePathname() || '/';
+  const locale = localeOfPath(pathname);
+  const { ui: text, nav, routes, slogan, whatsappMessage, mailSubject, footer } = chrome[locale];
 
   return (
     <footer className="site-footer">
@@ -20,27 +28,29 @@ export default function Footer() {
             loading="lazy"
             decoding="async"
           />
-          <p className="site-footer-claim">{brand.slogan}</p>
+          <p className="site-footer-claim">{slogan}</p>
         </div>
 
-        <nav className="site-footer-nav" aria-label={ui.footer.sectionsLabel}>
-          <Link href={routes.home}>{ui.footer.homeLink}</Link>
-          {navItems.map((item) => (
+        <nav className="site-footer-nav" aria-label={text.footer.sectionsLabel}>
+          <Link href={routes.home}>{text.footer.homeLink}</Link>
+          {nav.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
             </Link>
           ))}
-          {projects.map((entry) => (
-            <Link key={entry.slug} href={routes.project(entry.slug)}>
-              {entry.name}
+          {/* Una sola vez el nombre del proyecto: como título de sección, no también como enlace. */}
+          <span className="label site-footer-kicker">{footer.projectKicker}</span>
+          {footer.projectLinks.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
             </Link>
           ))}
         </nav>
 
         <div className="site-footer-contact">
-          <span className="label">{ui.footer.contactLabel}</span>
-          <a href={mailtoHref()}>{contact.email}</a>
-          <a href={whatsappHref()} target="_blank" rel="noopener noreferrer">
+          <span className="label">{text.footer.contactLabel}</span>
+          <a href={mailtoHref({ subject: mailSubject })}>{contact.email}</a>
+          <a href={whatsappHref(whatsappMessage)} target="_blank" rel="noopener noreferrer">
             {contact.whatsappDisplay}
           </a>
           <span className="site-footer-address">
@@ -54,7 +64,7 @@ export default function Footer() {
           © {year} {brand.name} · {brand.city}
         </p>
         <a href="#contenido">
-          {ui.footer.backToTop}
+          {text.footer.backToTop}
           <span aria-hidden="true"> ↑</span>
         </a>
       </div>
