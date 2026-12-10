@@ -175,7 +175,7 @@ export const leadContent = {
         body: [
           'Formulario de contacto: nombre, correo electrónico, motivo de la consulta y el mensaje que escribas. Tu consulta llega al equipo por correo electrónico y además se registra en una planilla de trabajo, asociada al proyecto cuando corresponde.',
           'Registro de interés: nombre y apellido, correo electrónico, teléfono (opcional), tipo de unidad que te interesa, si buscás para vivir o invertir (opcional), cómo conociste el proyecto (opcional; si elegís Recomendación u Otro podés agregar un detalle breve) y las autorizaciones que elijas, con su fecha.',
-          'En ambos casos, si llegás desde un enlace con parámetros de campaña (utm_source, utm_medium, utm_campaign, utm_content, utm_term) o desde otro sitio, guardamos esos datos junto con tu registro para saber qué canales funcionan. No usamos cookies de seguimiento ni herramientas de publicidad.',
+          'En ambos casos, si llegás desde un enlace con parámetros de campaña (utm_source, utm_medium, utm_campaign, utm_content, utm_term) o desde otro sitio, guardamos esos datos junto con tu registro para saber qué canales funcionan. Esa atribución queda en el registro y no depende de cookies. La medición de visitas del sitio, si la aceptás, está descrita en «Analítica y cookies».',
         ],
       },
       {
@@ -190,6 +190,15 @@ export const leadContent = {
         title: 'Con quién los compartimos',
         body: [
           'Los datos se guardan en una planilla de trabajo del equipo comercial, de acceso restringido, y las consultas se envían además por un servicio de correo electrónico. Esos proveedores tratan los datos solo para prestarnos el servicio. No los vendemos ni los cedemos a terceros con fines publicitarios.',
+        ],
+      },
+      {
+        title: 'Analítica y cookies',
+        body: [
+          'Si lo aceptás, medimos las visitas al sitio con Google Analytics 4 (Google LLC), usando la etiqueta de Google (gtag.js) recién después de esa aceptación. La medición queda limitada a estadísticas del sitio: no activamos remarketing, publicidad personalizada, Google Signals ni seguimiento publicitario.',
+          'Google Analytics puede guardar una cookie (por ejemplo _ga) en tu navegador para distinguir visitas. No le enviamos tu nombre, correo, teléfono, mensajes ni el contenido de los formularios.',
+          'Podés aceptar o rechazar esa medición, y cambiar de idea después, desde el aviso o el enlace «Cookies» del pie. Esa elección es independiente de las autorizaciones de los formularios de contacto y de registro de interés.',
+          'Si rechazás, no cargamos la etiqueta de Google ni enviamos eventos. Los parámetros de campaña que guardamos junto con un formulario, cuando lo enviás, no dependen de esta medición.',
         ],
       },
       {

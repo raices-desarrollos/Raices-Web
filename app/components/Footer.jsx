@@ -8,12 +8,15 @@ import { brand } from '@/content/shared';
 import { mailtoHref, whatsappHref } from '../lib/contact';
 import { chrome } from '../content/chrome';
 import { localeOfPath } from '../content/locales';
+import { consentCopy } from '../content/analytics-consent';
+import ChannelLink from './ChannelLink';
 
 export default function Footer() {
   const year = new Date().getFullYear();
   const pathname = usePathname() || '/';
   const locale = localeOfPath(pathname);
   const { ui: text, nav, routes, slogan, whatsappMessage, mailSubject, footer } = chrome[locale];
+  const consent = consentCopy[locale];
 
   return (
     <footer className="site-footer">
@@ -49,10 +52,12 @@ export default function Footer() {
 
         <div className="site-footer-contact">
           <span className="label">{text.footer.contactLabel}</span>
-          <a href={mailtoHref({ subject: mailSubject })}>{contact.email}</a>
-          <a href={whatsappHref(whatsappMessage)} target="_blank" rel="noopener noreferrer">
+          <ChannelLink kind="email" location="footer" href={mailtoHref({ subject: mailSubject })}>
+            {contact.email}
+          </ChannelLink>
+          <ChannelLink kind="whatsapp" location="footer" href={whatsappHref(whatsappMessage)} target="_blank" rel="noopener noreferrer">
             {contact.whatsappDisplay}
-          </a>
+          </ChannelLink>
           <span className="site-footer-address">
             {featuredProject.name} · {featuredProject.address} · {featuredProject.neighborhood}, {featuredProject.city}
           </span>
@@ -63,6 +68,14 @@ export default function Footer() {
         <p>
           © {year} {brand.name} · {brand.city}
         </p>
+        <button
+          type="button"
+          className="cookie-manage"
+          onClick={() => {
+            document.documentElement.dataset.analyticsConsent = '';
+          }}>
+          {consent.manage}
+        </button>
         <a href="#contenido">
           {text.footer.backToTop}
           <span aria-hidden="true"> ↑</span>

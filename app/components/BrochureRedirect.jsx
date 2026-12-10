@@ -1,18 +1,27 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { trackBrochureOpened } from '../lib/analytics';
+import { withIncomingUtms } from '../lib/prices-redirect';
 
 /**
- * Redirige a la carpeta de venta. Registra `brochure_opened` (acceso al enlace, no descarga ni
- * lectura) y navega con `replace`: la URL corta no queda en el historial y el destino puede
- * cambiar sin que ningún navegador lo tenga cacheado como redirección permanente.
+ * Respaldo si el script de `<head>` no llegó a correr. No vuelve a emitir `brochure_opened`
+ * cuando ese script ya marcó la redirección. Los `utm_*` de la visita se copian al destino.
  */
 export default function BrochureRedirect({ project, destination }) {
-  useEffect(() => {
-    trackBrochureOpened(project);
-    const timer = window.setTimeout(() => window.location.replace(destination), 120);
-    return () => window.clearTimeout(timer);
+  useLayoutEffect(() => {
+    if (window.__ceiboBrochureRedirected) return undefined;
+    window.__ceiboBrochureRedirected = 1;
+    const url = withIncomingUtms(destination, window.location.search, window.location.hash, window.location.origin);
+    let left = false;
+    const go = () => {
+      if (left) return;
+      left = true;
+      window.location.replace(url);
+    };
+    trackBrochureOpened(project, { eventCallback: go, eventTimeout: 200 });
+    const safety = window.setTimeout(go, 320);
+    return () => window.clearTimeout(safety);
   }, [project, destination]);
   return null;
 }

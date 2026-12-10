@@ -326,7 +326,11 @@ Idea de composición: **el texto apoyado sobre el plano de la vereda.** El edifi
 
 - Logo completo en Caliza (`logo-on-dark`) a 120px de alto, la frase «Hacemos edificios / donde nosotros mismos viviríamos.» (`brand.slogan`), navegación, email, WhatsApp, dirección de Ceibo Vidal. El pie ya no lleva la leyenda de renders. Tres columnas iguales (4 / 4 / 4).
 - La navegación repite el menú y, bajo el rótulo arena «Ceibo Vidal», las páginas que no van en el menú: en español, la ficha, forma de pago y preguntas frecuentes; en inglés, payment plan, Saavedra y FAQ.
-- Línea legal en Montserrat 500 11px mayúscula (`0.06em`); “Volver arriba ↑”.
+- Línea legal en Montserrat 500 11px mayúscula (`0.06em`); “Cookies” (botón sin borde, mismo color `--muted` que el resto de la línea) y “Volver arriba ↑”.
+
+### Aviso de cookies (`.cookie-notice`)
+
+Tarjeta fija abajo a la izquierda, por encima del contenido y del WhatsApp (`z-index: 35`; el flotante está en 30 y el registro de interés en 60). Fondo `--bg-alt`, filete `--line-strong`, sin sombra y sin radio. Ancho `min(400px, calc(100vw - 120px))` para dejar libre el botón de WhatsApp. Padding 16px. El texto es 13px `--text-soft`. «Rechazar» y «Aceptar» son dos botones iguales (alto 44px, filete `--line-strong`, transparente, mayúsculas 12px, radio `--radius-button`): ninguno es un relleno que esconda al otro. El enlace «Privacidad» / «Privacy» usa `.text-link`. No entra con animación. Si ya hay una elección, `html[data-analytics-consent]` la oculta con `display: none` antes del primer pintado. En el pie, «Cookies» borra ese atributo y la vuelve a mostrar.
 
 ### Cierre (`.cta-band`)
 

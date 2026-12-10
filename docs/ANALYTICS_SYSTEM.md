@@ -1,0 +1,249 @@
+# Analytics de Raíces Web
+
+Medición con Google Analytics 4, enchufada al único punto que ya existía: `app/lib/analytics.js`. No hay un segundo sistema, ni Firebase, ni Google Tag Manager.
+
+El flujo es **Raíces Web** (`https://www.raices.dev`, Measurement ID `G-6SQQ3S0F77`). La variable es `NEXT_PUBLIC_GA_MEASUREMENT_ID`.
+
+## Arquitectura
+
+```
+componentes  →  app/lib/analytics.js  →  window.__raicesTrack
+                                              ↑
+                         script de <head> (app/lib/analytics-inline.js)
+                                              ↓
+                         gtag.js, solo con consentimiento y solo en producción
+```
+
+- `app/lib/analytics-policy.js` define listas, el filtro de parámetros y el contexto de cada ruta. No toca `window`.
+- `app/lib/analytics-inline.js` arma el script del `<head>`. Corre antes de hidratar, delante de las redirecciones de `/ceibo/precios` y `/ceibo/brochure`.
+- `app/lib/analytics.js` es la API que usan los componentes. Ahí se deduplica `generate_lead`.
+- `app/components/AnalyticsPageViews.jsx` manda `page_view` en la primera carga y en cada cambio de ruta de Next.
+- `app/components/ConsentNotice.jsx` es el aviso. La elección vive en `localStorage` (`raices-analytics-consent`: `granted` o `denied`).
+- `app/lib/attribution.js` no se tocó en su contrato: los UTM siguen yendo solo al backend y a la planilla. GA4 no lee ese `sessionStorage`. Lee los `utm_*` de la URL de la página, ya filtrados.
+
+El sitio es `output: 'export'`. No hay redirect de servidor ni middleware. Por eso el tag y las redirecciones comerciales son scripts en el HTML.
+
+## Configuración
+
+| Dónde | Qué |
+| --- | --- |
+| Vercel → Production | `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-6SQQ3S0F77` |
+| Vercel → Preview | No definirla |
+| Local | No hace falta. Aunque esté en `.env.local`, localhost y `127.0.0.1` no envían |
+| Vacía o ausente | El sitio funciona igual. No se inyecta `gtag.js` |
+
+Hace falta un rebuild: es una variable `NEXT_PUBLIC_`, queda escrita en el export.
+
+`NEXT_PUBLIC_GA_ALLOW_NON_PRODUCTION=1` existe solo para las pruebas locales. No definirla en Vercel.
+
+No se envía desde un deployment de preview (`*.vercel.app`) ni desde localhost, aunque el ID esté en el bundle. El host de producción es `www.raices.dev` o `raices.dev`.
+
+## Privacidad del tag
+
+Cuando hay consentimiento, el script configura:
+
+- Consent Mode básico: la etiqueta no se descarga y no hay hits hasta aceptar.
+- `analytics_storage: granted` solo después de aceptar. `ad_storage`, `ad_user_data`, `ad_personalization`, `functionality_storage` y `personalization_storage` quedan en `denied`.
+- `send_page_view: false` (el page view lo manda el sitio, una sola vez por navegación).
+- `allow_google_signals: false` y `allow_ad_personalization_signals: false`.
+- `ads_data_redaction: true` y `url_passthrough: false`.
+- Cookie `SameSite=Lax;Secure` en https.
+- Los eventos salen con `transport_type: 'beacon'`.
+
+Rechazar no carga el tag. Retirar el consentimiento (el enlace «Cookies» del pie) pasa `analytics_storage` a `denied`, borra `_ga`, `_ga_*` y `_gid`, y los eventos siguientes no se envían. Esa elección no tiene relación con los checks de los formularios.
+
+GA4 anonimiza la IP por defecto. No mandamos `user_id` ni datos de los formularios.
+
+## Catálogo de eventos
+
+Un solo nombre por hecho. Lo que el pedido llamaba `interest_form_completed` es `interest_form_submitted`: ya existía y significa lo mismo (el backend respondió ok). No se emiten los dos.
+
+| Evento | Cuándo | Conversión |
+| --- | --- | --- |
+| `page_view` | Primera carga y cada cambio de ruta de Next | No |
+| `brochure_opened` | Se abre `/ceibo/brochure` (el acceso, no la lectura del PDF) | No |
+| `prices_opened` | Se abre `/ceibo/precios` (el acceso, no una reserva) | No |
+| `whatsapp_clicked` | Clic en un acceso a WhatsApp | No |
+| `email_clicked` | Clic en un `mailto` | No |
+| `typology_viewed` | La ficha activa de tipologías tiene al menos 120px en pantalla, una vez por tipología y por carga | No |
+| `interest_cta_clicked` | Clic en «Quiero recibir novedades» | No |
+| `interest_form_started` | Primera interacción con el registro | No |
+| `interest_form_step_completed` | Se completó una etapa. No se repite si se vuelve atrás y se avanza de nuevo | Embudo |
+| `interest_form_submitted` | El backend confirmó el registro | Embudo |
+| `contact_form_started` | Primera interacción con el contacto | No |
+| `contact_form_submitted` | El backend confirmó la consulta | Embudo |
+| `generate_lead` | Una vez por cada una de esas dos confirmaciones | Sí |
+| `interest_form_error` / `contact_form_error` | Validación, red, servidor, rate o formulario sin endpoint | No |
+| `interest_form_closed` | Se cerró el modal sin enviar. No sirve para medir abandono | No |
+
+No se mide la etapa al mostrarla (`interest_step` + `viewed` dejó de enviarse). El abandono de una etapa es la diferencia entre quien completó la anterior y quien no completó esta. No depende de cerrar el navegador.
+
+`generate_lead` no sale en un intento fallido, en el honeypot ni si el endpoint no está configurado. El id de envío solo evita un doble hit en la misma pestaña: no viaja a Google.
+
+Errores de validación del registro no completan la etapa. Si el envío falla después de la última etapa, `consents` ya quedó completada y `generate_lead` no se emite.
+
+## Parámetros
+
+Solo entran valores de estas listas. Cualquier otra clave (nombre, email, teléfono, mensaje, detalle libre, id de lead) se tira.
+
+| Parámetro | Valores |
+| --- | --- |
+| `project` | `ceibo_vidal`, `institutional`. El slug `ceibo-vidal` y el motivo «general» se normalizan. Un proyecto nuevo hay que sumarlo a `PROJECT_MAP` |
+| `form_type` | `contact`, `interest` |
+| `step_number` | 1 tipologías, 2 finalidad, 3 origen, 4 nombre, 5 contacto, 6 autorizaciones |
+| `step_name` | `typologies`, `purpose`, `heard_from`, `name`, `contact`, `consents` |
+| `typology` | `monoambiente`, `dos_ambientes`, `tres_ambientes`. Las respuestas del registro (cochera, baulera, etc.) no se mandan |
+| `cta_location` | `floating`, `menu`, `hero-contact`, `contact`, `contact-phone`, `contact-email`, `project-contact`, `footer`, `privacy`, `lead-unavailable`, `lead-confirmation`, `lead-error`, `projects-card`, `project-invite`, `cta-es`, `cta-en` |
+| `language` | `es`, `en` |
+| `page_type` | `home`, `projects`, `project`, `about`, `contact`, `units`, `payment`, `how_to_buy`, `expenses`, `market`, `faq`, `privacy`, `interest`, `brochure`, `prices`, `other` |
+| `reason` | Solo en `*_error`: `validation`, `network`, `server`, `rate`, `unconfigured` |
+
+En `page_view` también van `page_path` (sin barra final ni query), `page_location` (origen + path + utm seguros), `page_title` y `page_referrer` (origen + path, sin query).
+
+Un `utm_*` llega a GA4 solo si matchea `^[a-zA-Z0-9._~+-]{1,80}$` y no parece un email o un teléfono. `mensaje`, `asunto` y `ga_debug` no se reenvían. El mismo UTM, aunque tenga un email, sigue guardándose en la planilla: el filtro es solo de analytics.
+
+`cta_location` sale del `source` que ya tenían los componentes. Un source que no esté en la lista no se manda (el evento sí).
+
+## Visitas
+
+Estrategia única: **page view manual**.
+
+1. `gtag('config', ID, { send_page_view: false })`.
+2. `AnalyticsPageViews` envía `page_view` al cargar y cuando cambia el pathname. React Strict Mode no lo duplica.
+3. `/ceibo/precios`, `/ceibo/brochure` y `/ceibo/interes` no cuentan como visita: redirigen antes de ser una página.
+
+En la consola hay que apagar el page view automático del enhanced measurement. Si queda prendido, las navegaciones de Next se cuentan dos veces. Ver más abajo.
+
+Cubre la home, institucionales, proyectos, español (`/`) e inglés (`/en/...`). Un cambio de idioma es otra carga, con `language` distinto. Un hash (`#tipologias`) no es otra visita: la tipología tiene su propio evento.
+
+## Enlaces comerciales y UTM
+
+| Ruta | Qué hace |
+| --- | --- |
+| `/ceibo/brochure` | `brochure_opened` y `location.replace` al PDF o a Drive. Copia `utm_*` y el hash. No copia el resto de la query |
+| `/ceibo/precios` | `prices_opened` y replace al sitio externo de precios, con la misma regla de UTM |
+| `/ceibo/interes` | Replace a `/ceibo/registro/` con los UTM por defecto de WhatsApp. Si el enlace trae los suyos, pisan al defecto. No emite un evento propio |
+
+El evento de apertura se emite en la página corta, no en el botón. Un clic del sitio y un enlace pegado en WhatsApp, Instagram o un newsletter pasan por el mismo lugar, una sola vez. El script de `<head>` marca una bandera y el componente de respaldo no vuelve a medir ni a navegar.
+
+Si ya había consentimiento, el hit usa beacon y la navegación espera como máximo unos 280 ms (`event_timeout` 200). Sin consentimiento, la redirección es inmediata y no se mide. No se agregó ningún CTA. `/ceibo/precios` sigue sin enlace público. Las navegaciones internas no inventan UTM; el registro sigue llevando los que ya estaban en la sesión, como antes.
+
+## Embudo del registro
+
+1. `interest_form_started` en la primera interacción (no al abrir el modal).
+2. `interest_form_step_completed` al avanzar cada etapa, una vez por etapa y por carga de la página.
+3. `interest_form_submitted` y `generate_lead` solo si el backend respondió ok.
+
+Para armar el funnel en Explorations: un solo evento, `interest_form_step_completed`, partido por `step_name` (o `step_number`), más el inicio y `interest_form_submitted` al final.
+
+No se mandan las respuestas, ni el texto de Recomendación u Otro.
+
+## Consentimiento
+
+El aviso está abajo a la izquierda. «Rechazar» y «Aceptar» tienen el mismo estilo. «Cookies», en el pie, lo vuelve a abrir. El texto y la política de la medición están en `/privacidad/#analitica` y en `/en/privacy/` (solo esa sección; el resto de la política sigue en español).
+
+Hasta que no hay una elección, no se descarga `https://www.googletagmanager.com/gtag/js`.
+
+## Convenciones UTM
+
+Las que ya usa el equipo, sin inventar otras en los links internos:
+
+| Parámetro | Ejemplo |
+| --- | --- |
+| `utm_source` | `whatsapp`, `instagram`, `newsletter` |
+| `utm_medium` | `direct`, `social`, `email` |
+| `utm_campaign` | `ceibo_vidal` |
+| `utm_content` | pieza o quién envía (`story`, un nombre de campaña corto) |
+| `utm_term` | opcional |
+
+`/ceibo/interes` sin query sale como `utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal`. Un `utm_content` agregado a ese enlace se conserva.
+
+No poner emails, teléfonos ni nombres en los UTM si se quiere verlos en GA4: el filtro los descarta. En la planilla siguen entrando (recortados a 100 caracteres, como antes).
+
+## Pruebas
+
+```bash
+npm run test:analytics
+```
+
+Eso cubre el filtro, los UTM, el contexto de ruta, la redirección, el script del `<head>` (sin red) y que `generate_lead` sale una sola vez.
+
+En el navegador, contra un `next dev` con un Measurement ID de prueba (nunca el de producción) y el endpoint de formularios interceptado:
+
+```bash
+NEXT_PUBLIC_GA_MEASUREMENT_ID=G-TESTLOCAL01 \
+NEXT_PUBLIC_GA_ALLOW_NON_PRODUCTION=1 \
+NEXT_PUBLIC_FORM_ENDPOINT=http://127.0.0.1:4319 \
+npx next dev --port 4311
+
+QA_BASE=http://127.0.0.1:4311 node scripts/qa-analytics.mjs
+```
+
+`qa-analytics.mjs` mira el log `window.__raicesAnalyticsLog` y las URLs de `g/collect` (las responde él, no las deja salir). Recorre carga, navegación, page views duplicados, brochure, precios, WhatsApp, email, contacto exitoso y fallido, registro exitoso y fallido, etapas, UTM, ausencia de datos personales, consentimiento, analytics bloqueado, y un viewport de 390px. Con `QA_BASE_NO_ID` también abre un servidor sin Measurement ID.
+
+No crea filas en la planilla: el formulario apunta a un puerto local y Playwright lo intercepta.
+
+## DebugView
+
+1. Publicar con el ID real en Production.
+2. Abrir `https://www.raices.dev/?ga_debug=1` y aceptar las cookies. Eso guarda `raices-ga-debug` en `sessionStorage` y manda `debug_mode: true` durante esa pestaña. El parámetro no entra a `page_location`.
+3. En GA4: Admin → Data display → DebugView. Los eventos aparecen con el dispositivo de esa pestaña.
+
+DebugView también muestra hits de un navegador con la extensión «Google Analytics Debugger». No dejar `debug_mode` prendido para todos los visitantes: esos hits igual pueden entrar a los informes.
+
+## Lo que hay que hacer en la consola de GA4
+
+Esto no se puede hacer desde el código.
+
+1. **Admin → Data streams → Raíces Web → Enhanced measurement.** En «Page views», desactivar **Page changes based on browser history events**. Si se deja activo, cada `next/link` suma un page view de más. El page view de carga inicial de enhanced measurement también conviene desactivarlo: el sitio ya manda `page_view` con `send_page_view: false`. Dejar el resto del enhanced measurement como esté, salvo que más abajo diga otra cosa.
+2. **Google Signals.** Admin → Data collection → Google Signals: off.
+3. **Advertising.** En el stream, desactivar personalized advertising / ads personalization. El código ya niega el almacenamiento publicitario; la consola tiene que coincidir.
+4. **Data retention.** Admin → Data retention: 2 months, salvo que el equipo quiera 14. No hace falta para que los eventos entren.
+5. **Key event.** Marcar solo `generate_lead`. Si también se marcan `contact_form_submitted` e `interest_form_submitted`, la misma captación cuenta dos veces en el total de key events. Esos dos sirven para partir el embudo, no como otra conversión.
+6. **Custom definitions** (event-scoped). Crear estas dimensiones para poder usarlas en informes estándar y en el embudo:
+
+| Nombre | Parámetro | Alcance |
+| --- | --- | --- |
+| Project | `project` | Event |
+| Form type | `form_type` | Event |
+| Step name | `step_name` | Event |
+| Step number | `step_number` | Event |
+| Typology | `typology` | Event |
+| CTA location | `cta_location` | Event |
+| Language | `language` | Event |
+| Page type | `page_type` | Event |
+
+`page_location`, `page_referrer` y `page_title` ya son parámetros reservados.
+
+7. **Funnel del registro** (Explore → Funnel exploration):
+   - Paso 1: `interest_form_started`
+   - Pasos 2 a 7: `interest_form_step_completed` donde `step_number` es 1, 2, 3, 4, 5 y 6
+   - Paso 8: `interest_form_submitted`
+   - El cierre es `generate_lead` con `form_type = interest` si se quiere la conversión y no solo el envío
+
+8. **Comparar canales.** Los `utm_*` de la primera página con consentimiento alimentan la adquisición de la sesión. Un visitante que rechazó las cookies no tiene sesión en GA4; su fila en la planilla sigue teniendo el canal.
+
+## Sitio externo de precios
+
+Hoy no se mide lo que pasa adentro de `ceibo-vidal-precios` (ChatGPT Site). `/ceibo/precios` solo registra `prices_opened` y reenvía los `utm_*`. No hay que cambiar ese sitio para este MVP.
+
+Para medirlo después haría falta, en ese origen y no en este repo:
+
+- Cargar el mismo `gtag.js` con el mismo Measurement ID, o un stream nuevo si se quiere separado.
+- El mismo consentimiento: no leer ni escribir la cookie de `www.raices.dev` desde el otro dominio.
+- `send_page_view: false` y los mismos nombres si se quieren eventos comparables (`project=ceibo_vidal`).
+- Linker de dominio cruzado solo si se decide una sola sesión entre los dos sitios. Hoy no está, a propósito: son orígenes distintos y el sitio de precios no tiene este aviso de cookies.
+
+Hasta entonces, el acceso se mide en Raíces y la sesión de GA4 termina en la redirección.
+
+## Limitaciones
+
+- **Sin consentimiento previo, el enlace directo a brochure o precios no se mide.** La redirección no espera a que la persona elija. Si ya había aceptado en ese navegador, el beacon sale antes de irse (tope ~280 ms). Si `gtag.js` no llega a bajar en ese margen, o un bloqueador lo corta, el hit se pierde y la navegación sigue.
+- **Un bloqueador o un navegador sin JavaScript** no genera eventos. Brochure y precios igual redirigen (precios muestra el enlace en `<noscript>`).
+- **Lo que pasa antes de aceptar** no se encola. Aceptar después no reconstruye clics anteriores. El `page_view` de la página actual sí se manda al aceptar.
+- **Retirar el consentimiento** puede producir un único ping de actualización de consentimiento si el tag ya estaba cargado. No manda eventos de contenido.
+- **DebugView y los informes** no son en tiempo real al segundo. Las custom dimensions empiezan a poblarse desde que se crean, no hacia atrás.
+- **El page view de historial** hay que apagarlo a mano en la consola. El código no puede hacerlo.
+- **UTM con espacios, emails o teléfonos** no aparecen en GA4. Siguen en la planilla.
+- **Una tipología muy abajo** no se cuenta hasta que entra en pantalla. Volver a la misma ficha en la misma carga no cuenta otra vez.
+- **Cerrar la pestaña** no emite un evento de abandono fiable, y no lo intentamos.

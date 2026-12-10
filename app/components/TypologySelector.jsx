@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { chrome } from '../content/chrome';
 import { localeOfPath } from '../content/locales';
 import { Picture } from './Primitives';
+import { trackTypologyViewed } from '../lib/analytics';
 /**
  * Selector de tipologías (Plan 5.2.6 / M12). Las tres fichas están en el HTML (SEO y sin JS); el
  * selector solo alterna cuál se ve (`hidden`) y mueve el subrayado de la pestaña activa.
@@ -21,6 +22,7 @@ export default function TypologySelector({ units, renderNote, formHref = '#consu
   const [active, setActive] = useState(0);
   const tabRefs = useRef([]);
   const listRef = useRef(null);
+  const seenTypologies = useRef(new Set());
   const [ink, setInk] = useState({ left: 0, width: 0 });
 
   const select = useCallback(
@@ -30,6 +32,26 @@ export default function TypologySelector({ units, renderNote, formHref = '#consu
     },
     [],
   );
+
+  // Vista efectiva: al menos 120px de la ficha activa en pantalla, una vez por tipología.
+  useEffect(() => {
+    const unit = units[active];
+    if (!unit || seenTypologies.current.has(unit.id) || typeof IntersectionObserver === 'undefined') return undefined;
+    const node = document.getElementById(`tipologia-${unit.id}`);
+    if (!node) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting && entry.intersectionRect.height >= 120);
+        if (!visible || seenTypologies.current.has(unit.id)) return;
+        seenTypologies.current.add(unit.id);
+        trackTypologyViewed(unit.id);
+        observer.disconnect();
+      },
+      { threshold: [0, 0.2, 0.5] },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [active, units]);
 
   // Deep link por hash.
   useEffect(() => {

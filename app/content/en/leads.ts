@@ -9,6 +9,8 @@ import { brand, routes } from '../shared';
  *
  * La política de privacidad existe solo en español y está pendiente de revisión legal: el enlace
  * lo dice (`link`, `lang: 'es'`). No se tradujo ni se resumió (ver docs/pending-legal/README.md).
+ * La única excepción es la medición de visitas: `privacyAnalytics` describe analytics y cookies
+ * en inglés, en `/en/privacy`. No reemplaza al resto de la política.
  */
 export const leadContentEn = {
   fields: {
@@ -139,4 +141,29 @@ export const leadContentEn = {
   },
   brochure: { label: 'Sales brochure', cta: 'View sales brochure (in Spanish)' },
   requiredMark: 'Required',
+  /**
+   * Solo la sección de analítica y cookies. El resto de la política sigue en español
+   * y no se traduce acá.
+   */
+  privacyAnalytics: {
+    seo: {
+      title: 'Analytics and cookies',
+      description: `How ${brand.name} measures visits to this website, and how to accept or reject that measurement.`,
+    },
+    kicker: 'Legal',
+    title: 'Analytics and cookies.',
+    lead: 'This page only describes visit measurement. The rest of the privacy policy is available in Spanish.',
+    spanishLink: 'Privacy policy (in Spanish)',
+    sections: [
+      {
+        title: 'Analytics and cookies',
+        body: [
+          'If you accept, we measure visits with Google Analytics 4 (Google LLC), using the Google tag (gtag.js) only after that acceptance. Measurement is limited to site statistics: we do not enable remarketing, personalized advertising, Google Signals, or ad tracking.',
+          'Google Analytics may store a cookie (for example _ga) in your browser to tell visits apart. We do not send your name, email, phone, messages, or anything you type in a form.',
+          'You can accept or reject that measurement, and change your mind later, from the notice or the “Cookies” link in the footer. That choice is separate from the permissions in the contact form and the interest registration.',
+          'If you reject it, we do not load the Google tag and we do not send events. Campaign parameters saved with a form, when you submit one, do not depend on this measurement.',
+        ],
+      },
+    ],
+  },
 } as const;

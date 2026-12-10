@@ -245,22 +245,11 @@ Otras campañas: cambiar `utm_source`/`utm_medium`/`utm_campaign` (y opcionalmen
 - **Configuración:** la variable está en `.env.example` y en el paso de build de `.github/workflows/deploy.yml`. Es de **build**: cambiar el destino exige rebuild. En Vercel hay que definirla en Production (y Preview, si se usan) antes de publicar.
 - **Vista previa.** `noindex`. Título e imagen Open Graph salen de esta página, para cuando el enlace se comparte por WhatsApp.
 
-## 9. Analytics: segunda etapa (pendiente)
+## 9. Analytics
 
-**No hay proveedor instalado.** `app/lib/analytics.js` es el único punto de integración (`trackEvent` hoy no envía nada). Plan completo y pendiente en [`docs/ANALYTICS_PENDIENTE.md`](ANALYTICS_PENDIENTE.md). Eventos ya emitidos (solo códigos y slugs, **nunca** nombre, email, teléfono, mensaje ni autorizaciones):
+Google Analytics 4 está integrado en el mismo `app/lib/analytics.js`. No hay un segundo sistema. El catálogo, el consentimiento, los parámetros y lo que hay que configurar en la consola están en [`docs/ANALYTICS_SYSTEM.md`](ANALYTICS_SYSTEM.md).
 
-| Evento | Cuándo |
-| --- | --- |
-| `contact_form_started` / `_submitted` / `_error` | Embudo de **contacto** (`project`: `ceibo-vidal` o `general`; `reason` en errores) |
-| `interest_cta_clicked` | Clic en la invitación «Quiero recibir novedades» (`project`, `source`) |
-| `interest_form_started` / `_submitted` / `_error` | Embudo de **registro de interés** |
-| `interest_step` | Etapa del registro conversacional: `step` (`typologies`, `purpose`, `heardFrom`, `name`, `contact`, `consents`, `thanks`) y `action` (`viewed` / `completed`). Nunca la respuesta ni el detalle libre del origen |
-| `interest_form_closed` | Se cerró el registro sin enviar; `step` = etapa donde estaba (abandono) |
-| `brochure_opened` | Se abre `/ceibo/brochure` (acceso al enlace, no descarga ni lectura) |
-| `prices_opened` | Se abre `/ceibo/precios` (acceso al enlace, no una consulta ni una reserva) |
-| `whatsapp_clicked` | Clic en cualquier enlace a WhatsApp (`source`) |
-
-Los dos embudos tienen eventos propios y no se mezclan, de modo que más adelante se podrán medir por separado. El evento anterior `lead_form_*` pasó a `interest_form_*` y `contact_form_submit` a `contact_form_submitted` (nunca tuvieron proveedor, así que no hay datos históricos).
+La planilla no cambia: los UTM y el canal de captación siguen yendo solo al backend. GA4 no recibe nombre, email, teléfono, mensaje, detalle de «Recomendación» u «Otro», ni el id del lead. `generate_lead` se emite una vez por envío que el backend confirmó.
 
 ## 10. Seguridad
 
@@ -309,7 +298,7 @@ Los dos embudos tienen eventos propios y no se mezclan, de modo que más adelant
 - [ ] Revisión legal de `/privacidad`; decidir si se enlaza desde el pie.
 - [ ] Validación de datos (estados, tipo de captación) y formato condicional en la planilla.
 - [ ] Opcional: regla de Rate Limiting de Cloudflare (el límite del código es por instancia y se reinicia).
-- [ ] Analytics: ver `docs/ANALYTICS_PENDIENTE.md`.
+- [ ] En Vercel Production, definir `NEXT_PUBLIC_GA_MEASUREMENT_ID` y completar la consola de GA4 (`docs/ANALYTICS_SYSTEM.md`). No definirla en Preview.
 - [ ] **Mejora futura (no implementada): aviso interno por WhatsApp de las consultas del formulario de contacto.** Hoy cada consulta llega por email (Resend) y queda en la planilla. La idea es sumar un aviso al equipo comercial por WhatsApp cuando entra una consulta, para acortar el tiempo de respuesta. A definir antes de implementarlo: (a) canal: WhatsApp Business Platform (Cloud API de Meta, requiere número verificado y una plantilla de mensaje aprobada, porque es un mensaje iniciado por la empresa) o un proveedor intermedio; (b) destinatarios (un número o un grupo: la Cloud API no escribe en grupos); (c) contenido: conviene enviar solo un aviso con el ID del contacto, el proyecto y el motivo, sin datos personales ni el mensaje completo, y leer el detalle en el email o la planilla; (d) dónde vive: en el worker, como paso posterior y no bloqueante al guardado (igual que `notify.js`: si el aviso falla, la consulta no se pierde y se loguea); (e) secrets nuevos en Cloudflare (token y ID del número). No cambia el esquema de 26 columnas ni el formulario.
 - [ ] Prueba real de punta a punta con ambos formularios y borrar las filas de prueba (hoy hay filas de prueba `Persona de Prueba (BORRAR)` del esquema de 23 columnas). El registro en inglés (`/en/ceibo/register/`) usa el mismo contrato y los mismos ids; los tests de `scripts/qa-interest-en.mjs` interceptan el endpoint y no escriben en la planilla.
 

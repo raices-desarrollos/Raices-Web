@@ -1,6 +1,7 @@
 import { getContent } from '@/content/i18n';
 import { mailtoHref } from '../lib/contact';
 import { ArrowUpRightIcon, MailIcon } from './Icons';
+import ChannelLink from './ChannelLink';
 import WhatsAppLink from './WhatsAppLink';
 
 /**
@@ -26,11 +27,15 @@ export default function HeroBase({ note, source = 'hero-contact', locale = 'es' 
             <span className="hero-contact-text">{channels.whatsappLabel}</span>
             <ArrowUpRightIcon className="hero-contact-arrow" />
           </WhatsAppLink>
-          <a className="hero-contact-link" href={mailtoHref({ subject: contactContent.mailto.defaultSubject })}>
+          <ChannelLink
+            kind="email"
+            location={source}
+            className="hero-contact-link"
+            href={mailtoHref({ subject: contactContent.mailto.defaultSubject })}>
             <MailIcon size={18} />
             <span className="hero-contact-text">{channels.emailLabel}</span>
             <ArrowUpRightIcon className="hero-contact-arrow" />
-          </a>
+          </ChannelLink>
         </aside>
       </div>
     </div>

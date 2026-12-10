@@ -1,6 +1,7 @@
 import { contact, social } from '@/content/contact';
 import { getContent } from '@/content/i18n';
 import { mailtoHref } from '../../lib/contact';
+import ChannelLink from '../ChannelLink';
 import ContactForm from '../ContactForm';
 import { InstagramIcon, LinkedInIcon } from '../Icons';
 import { Cota } from '../Primitives';
@@ -46,18 +47,24 @@ export default function Contact({
             <WhatsAppLink source={whatsappSource} message={whatsappMessage} className="button button-large">
               {ui.whatsapp.consultLabel}
             </WhatsAppLink>
-            <a
+            <ChannelLink
+              kind="whatsapp"
+              location="contact-phone"
               className="contact-line"
               href={`https://wa.me/${contact.whatsappNumber}`}
               target="_blank"
               rel="noopener noreferrer">
               <span className="label">{contactContent.channels.phoneLabel}</span>
               <span>{contact.whatsappDisplay}</span>
-            </a>
-            <a className="contact-line" href={mailtoHref({ subject: contactContent.mailto.defaultSubject })}>
+            </ChannelLink>
+            <ChannelLink
+              kind="email"
+              location="contact-email"
+              className="contact-line"
+              href={mailtoHref({ subject: contactContent.mailto.defaultSubject })}>
               <span className="label">{contactContent.channels.emailLabel}</span>
               <span>{contact.email}</span>
-            </a>
+            </ChannelLink>
           </div>
 
           {socialLinks.length > 0 ? (

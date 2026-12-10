@@ -6,7 +6,8 @@ import '../project.css';
 import '../commercial.css';
 import { projects } from '@/content/projects';
 import { BASE, SITE_URL, brand, seo } from '@/content/shared';
-import { pricesRedirectHeadScript } from '../lib/prices-redirect';
+import { analyticsBootstrapScript } from '../lib/analytics-inline';
+import { commercialRedirectHeadScript } from '../lib/prices-redirect';
 import LogoIntro from '../components/LogoIntro';
 import SkipLink from '../components/SkipLink';
 import Header from '../components/Header';
@@ -14,6 +15,8 @@ import Footer from '../components/Footer';
 import WhatsAppButton from '../components/WhatsAppButton';
 import ScrollEffects from '../components/ScrollEffects';
 import AttributionCapture from '../components/AttributionCapture';
+import AnalyticsPageViews from '../components/AnalyticsPageViews';
+import ConsentNotice from '../components/ConsentNotice';
 
 // Titulares editoriales: M PLUS U (fuente oficial de marca). Variable 300–500, archivo local
 // porque `next/font/google` no la incluye en su catálogo. No tiene itálica: el énfasis es
@@ -89,19 +92,32 @@ export const rootViewport = {
 const introGate = `(function(){var d=document.documentElement;try{var b=${JSON.stringify(BASE)};var p=location.pathname.replace(/index\\.html$/,'').replace(/\\/+$/,'');var seen=sessionStorage.getItem('raices-intro-seen');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.dataset.intro=((p===b||p===b+'/en')&&!seen&&!rm)?'playing':'seen';}catch(e){d.dataset.intro='seen';}})();`;
 
 /*
- * /ceibo/precios redirige antes del primer pintado. En cualquier otra ruta el script
- * vuelve enseguida. El proveedor de analytics, cuando exista, tiene que definir
- * window.__raicesTrack en un script anterior a este.
+ * GA4 se define antes de las redirecciones comerciales: /ceibo/precios y /ceibo/brochure
+ * llaman a window.__raicesTrack y navegan antes de hidratar. Sin consentimiento, el
+ * script no carga gtag y la redirección sigue de inmediato.
  */
-const pricesRedirect = pricesRedirectHeadScript(
-  projects
+const analyticsBootstrap = analyticsBootstrapScript();
+
+const commercialRedirect = commercialRedirectHeadScript([
+  ...projects
     .filter((entry) => entry.prices?.alias && entry.prices.destination)
     .map((entry) => ({
       path: `${BASE}/${entry.prices.alias}/precios`,
       destination: entry.prices.destination,
       project: entry.slug,
+      event: 'prices_opened',
+      flag: '__ceiboPricesRedirected',
     })),
-);
+  ...projects
+    .filter((entry) => entry.brochure?.alias && entry.brochure.destination)
+    .map((entry) => ({
+      path: `${BASE}/${entry.brochure.alias}/brochure`,
+      destination: entry.brochure.destination,
+      project: entry.slug,
+      event: 'brochure_opened',
+      flag: '__ceiboBrochureRedirected',
+    })),
+]);
 
 /**
  * Documento raíz compartido por los dos idiomas. Cada árbol (`app/(es)` y `app/(en)`) tiene su
@@ -116,8 +132,9 @@ export default function RootShell({ lang, children }) {
       data-scroll-behavior="smooth"
       suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: analyticsBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: commercialRedirect }} />
         <script dangerouslySetInnerHTML={{ __html: introGate }} />
-        <script dangerouslySetInnerHTML={{ __html: pricesRedirect }} />
         {/* La intro usa el logo completo: se precarga para que no espere la descarga del PNG. */}
         <link rel="preload" as="image" href={brand.logos.full.src} fetchPriority="high" />
       </head>
@@ -130,6 +147,8 @@ export default function RootShell({ lang, children }) {
         <WhatsAppButton />
         <ScrollEffects />
         <AttributionCapture />
+        <AnalyticsPageViews />
+        <ConsentNotice />
       </body>
     </html>
   );

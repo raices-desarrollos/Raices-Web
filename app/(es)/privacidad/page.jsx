@@ -2,6 +2,7 @@ import { leadContent } from '@/content/leads';
 import { routes, SITE_URL } from '@/content/shared';
 import { contact } from '@/content/contact';
 import { mailtoHref } from '../../lib/contact';
+import ChannelLink from '../../components/ChannelLink';
 import { PageHeader } from '../../components/Primitives';
 
 const page = leadContent.privacyPage;
@@ -23,7 +24,7 @@ export default function PrivacyPage() {
       <section className="section legal-section">
         <div className="legal-inner">
           {page.sections.map((section) => (
-            <article key={section.title} className="legal-block">
+            <article key={section.title} className="legal-block" id={section.title === 'Analítica y cookies' ? 'analitica' : undefined}>
               <h2>{section.title}</h2>
               {section.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
@@ -31,9 +32,9 @@ export default function PrivacyPage() {
             </article>
           ))}
           <p className="legal-contact">
-            <a className="text-link" href={mailtoHref({ subject: 'Privacidad de datos' })}>
+            <ChannelLink kind="email" location="privacy" className="text-link" href={mailtoHref({ subject: 'Privacidad de datos' })}>
               {contact.email}
-            </a>
+            </ChannelLink>
           </p>
         </div>
       </section>
