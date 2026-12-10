@@ -52,6 +52,7 @@ test('proyecto, tipología, etapa y motivo quedan en listas cerradas', () => {
   assert.equal(buildSafeEvent('not_an_event', { project: 'ceibo-vidal' }), null);
   assert.equal(buildSafeEvent('whatsapp_clicked', { source: 'footer' }).params.cta_location, 'footer');
   assert.equal(buildSafeEvent('whatsapp_clicked', { source: 'un lugar libre' }).params.cta_location, undefined);
+  assert.equal(buildSafeEvent('page_view', { debug_mode: true, page_location: 'https://www.raices.dev/?ga_debug=1' }).params.debug_mode, undefined);
 });
 
 test('la URL pública conserva utm seguros y descarta el resto', () => {
@@ -60,6 +61,7 @@ test('la URL pública conserva utm seguros y descarta el resto', () => {
     publicPageLocation(href),
     'https://www.raices.dev/contacto/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal&utm_term=marzo',
   );
+  assert.equal(publicPageLocation(href).includes('ga_debug'), false);
   assert.equal(sanitizeUtmValue('ada@example.com'), '');
   assert.equal(sanitizeUtmValue('+5491136994200'), '');
   assert.equal(publicReferrer('https://instagram.com/raices/?utm_content=ada@example.com'), 'https://instagram.com/raices/');
@@ -106,8 +108,17 @@ function install(options = {}) {
   if (options.consent) store['raices-analytics-consent'] = options.consent;
   const timeouts = [];
   const location = new URL(options.href || 'https://www.raices.dev/');
+  const session = { ...(options.session || {}) };
+  const history = {
+    state: null,
+    replaceState(_state, _title, next) {
+      const updated = new URL(next, location.origin);
+      location.href = updated.href;
+    },
+  };
   const window = {
     location,
+    history,
     document: {
       title: options.title || 'Raíces Developers',
       referrer: options.referrer || '',
@@ -119,7 +130,10 @@ function install(options = {}) {
       getItem: (key) => (key in store ? store[key] : null),
       setItem: (key, value) => { store[key] = value; },
     },
-    sessionStorage: { getItem: () => null, setItem() {} },
+    sessionStorage: {
+      getItem: (key) => (key in session ? session[key] : null),
+      setItem: (key, value) => { session[key] = value; },
+    },
     setTimeout: (fn) => { timeouts.push(fn); return timeouts.length; },
     URL,
     URLSearchParams,
@@ -127,12 +141,25 @@ function install(options = {}) {
     encodeURIComponent,
   };
   window.window = window;
-  const context = vm.createContext({ window, document: window.document, location: window.location, localStorage: window.localStorage, sessionStorage: window.sessionStorage, console, URL, URLSearchParams, encodeURIComponent, setTimeout: window.setTimeout, Date });
+  const context = vm.createContext({
+    window,
+    document: window.document,
+    location: window.location,
+    history,
+    localStorage: window.localStorage,
+    sessionStorage: window.sessionStorage,
+    console,
+    URL,
+    URLSearchParams,
+    encodeURIComponent,
+    setTimeout: window.setTimeout,
+    Date,
+  });
   vm.runInContext(
     analyticsBootstrapScript({ measurementId: 'G-TESTLOCAL01', allowNonProduction: false, debug: false }),
     context,
   );
-  return { window, scripts, store, timeouts };
+  return { window, scripts, store, session, timeouts };
 }
 
 test('sin consentimiento no se carga gtag, aunque el host sea producción', () => {
@@ -166,12 +193,52 @@ test('con consentimiento en producción carga gtag sin page_view automático y f
   assert.equal(hit[2].project, 'ceibo_vidal');
   assert.equal(hit[2].email, undefined);
   assert.equal(hit[2].transport_type, 'beacon');
+  assert.equal(hit[2].debug_mode, undefined);
   window.__raicesTrack('page_view', {});
   const view = [...window.dataLayer].reverse().find((entry) => entry[0] === 'event' && entry[1] === 'page_view');
   assert.match(view[2].page_location, /utm_source=whatsapp/);
   assert.equal(view[2].page_location.includes('mensaje'), false);
   assert.equal(view[2].page_location.includes('ada@'), false);
   assert.equal(view[2].page_referrer.includes('email'), false);
+});
+
+test('ga_debug marca cada evento y desaparece de la URL antes del collect', () => {
+  const { window, session } = install({
+    href: 'https://www.raices.dev/contacto/?ga_debug=1&utm_source=whatsapp&utm_medium=direct&mensaje=Ada%20Lovelace',
+    consent: 'granted',
+  });
+  assert.equal(session['raices-ga-debug'], '1');
+  assert.equal(window.location.search.includes('ga_debug'), false);
+  assert.equal(window.location.search.includes('utm_source=whatsapp'), true);
+  assert.equal(window.location.search.includes('mensaje'), true);
+  const configCall = [...window.dataLayer].reverse().find((entry) => entry[0] === 'config');
+  assert.equal(configCall[2].debug_mode, true);
+  assert.equal([...window.dataLayer].some((entry) => entry[0] === 'set' && entry[1] && entry[1].debug_mode === true), true);
+  window.__raicesTrack('page_view', { debug_mode: true, email: 'ada@example.com' });
+  const view = [...window.dataLayer].reverse().find((entry) => entry[0] === 'event' && entry[1] === 'page_view');
+  assert.equal(view[2].debug_mode, true);
+  assert.equal(view[2].page_location.includes('ga_debug'), false);
+  assert.equal(view[2].page_location.includes('mensaje'), false);
+  assert.match(view[2].page_location, /utm_source=whatsapp/);
+  assert.equal(view[2].email, undefined);
+
+  window.location.href = 'https://www.raices.dev/proyectos/';
+  window.__raicesTrack('whatsapp_clicked', { source: 'footer' });
+  const later = [...window.dataLayer].reverse().find((entry) => entry[0] === 'event' && entry[1] === 'whatsapp_clicked');
+  assert.equal(later[2].debug_mode, true);
+  assert.equal(later[2].cta_location, 'footer');
+});
+
+test('sin ga_debug ningun evento lleva debug_mode', () => {
+  const { window, session } = install({ href: 'https://www.raices.dev/proyectos/ceibo-vidal/', consent: 'granted' });
+  assert.equal(session['raices-ga-debug'], undefined);
+  window.__raicesTrack('page_view', {});
+  window.__raicesTrack('generate_lead', { form_type: 'interest', project: 'ceibo-vidal' });
+  const events = window.dataLayer.filter((entry) => entry[0] === 'event');
+  assert.equal(events.length >= 2, true);
+  for (const entry of events) assert.equal(entry[2].debug_mode, undefined);
+  const configCall = [...window.dataLayer].reverse().find((entry) => entry[0] === 'config');
+  assert.equal(configCall[2].debug_mode, undefined);
 });
 
 test('localhost no envía a la propiedad y un redirect no cuenta page_view', () => {

@@ -236,6 +236,7 @@ function cleanText(value, max) {
 /**
  * Devuelve `{ name, params }` listo para GA4, o `null` si el evento no está en el catálogo.
  * Ignora cualquier campo que no esté en la lista (nombre, email, teléfono, mensaje, ids de lead).
+ * `debug_mode` tampoco pasa por acá: lo agrega el script del head, solo en la pestaña que entró con `?ga_debug=1`.
  */
 export function buildSafeEvent(name, params = {}) {
   if (!ALLOW.event.includes(name)) return null;
