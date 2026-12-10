@@ -13,6 +13,7 @@ import {
   trackInterestFormSubmitted,
   trackInterestStep,
 } from '../lib/analytics';
+import BrochureLink from './BrochureLink';
 import WhatsAppLink from './WhatsAppLink';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -570,9 +571,9 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
               {flow.unavailable.cta}
             </WhatsAppLink>
             {brochureHref ? (
-              <Link className="interest-link" href={brochureHref} target="_blank" rel="noopener">
+              <BrochureLink className="interest-link" href={brochureHref} project={lead.project}>
                 {copy.brochure.cta} <span aria-hidden="true">→</span>
-              </Link>
+              </BrochureLink>
             ) : null}
           </div>
         </div>
@@ -611,9 +612,9 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
             </WhatsAppLink>
             <div className="interest-outro-links">
               {brochureHref ? (
-                <Link className="interest-link" href={brochureHref} target="_blank" rel="noopener">
+                <BrochureLink className="interest-link" href={brochureHref} project={lead.project}>
                   {copy.brochure.cta} <span aria-hidden="true">→</span>
-                </Link>
+                </BrochureLink>
               ) : null}
               <button type="button" className="interest-link" onClick={onRequestClose}>
                 {flow.thanks.backToProject(projectName)}

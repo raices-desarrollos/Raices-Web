@@ -3,6 +3,7 @@ import { getContent } from '@/content/i18n';
 import { Cota, Picture } from '../Primitives';
 import ProjectMark from '../ProjectMark';
 import RevealLines from '../RevealLines';
+import BrochureLink from '../BrochureLink';
 import { DownloadIcon } from '../Icons';
 
 /**
@@ -36,15 +37,14 @@ export default function ProjectHero({ entry, locale = 'es' }) {
           {entry.brochure ? (
             <div className="pj-hero-secondary">
               {entry.brochure ? (
-                <Link
+                <BrochureLink
                   className="button button-download"
                   href={entry.brochure.href}
-                  target="_blank"
-                  rel="noopener"
+                  project={entry.slug}
                   data-download="brochure">
                   {entry.brochure.label}
                   <DownloadIcon />
-                </Link>
+                </BrochureLink>
               ) : null}
             </div>
           ) : null}
