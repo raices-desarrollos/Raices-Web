@@ -1561,8 +1561,76 @@ main > .contact-section:first-child {
 .site-footer-nav a:hover,
 .site-footer-nav a:focus-visible,
 .site-footer-bottom a:hover,
-.site-footer-bottom a:focus-visible {
+.site-footer-bottom a:focus-visible,
+.cookie-manage:hover,
+.cookie-manage:focus-visible {
   color: var(--text);
+}
+
+.cookie-manage {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+html[data-analytics-consent='granted'] .cookie-notice,
+html[data-analytics-consent='denied'] .cookie-notice {
+  display: none;
+}
+
+.cookie-notice {
+  position: fixed;
+  z-index: 35;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(400px, calc(100vw - 120px));
+  padding: 16px 16px 14px;
+  background: var(--bg-alt);
+  color: var(--text);
+  border: var(--line-width) solid var(--line-strong);
+}
+
+.cookie-notice p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.cookie-notice-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cookie-choice {
+  flex: 1;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: var(--line-width) solid var(--line-strong);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cookie-choice:hover,
+.cookie-choice:focus-visible {
+  background: rgba(209, 199, 186, 0.08);
 }
 
 .site-footer-contact {

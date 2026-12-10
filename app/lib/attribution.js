@@ -4,7 +4,8 @@
  * Los parámetros UTM y el sitio de referencia se guardan en `sessionStorage` (solo esta pestaña,
  * se borran al cerrarla; sin cookies, sin terceros) para que sobrevivan a la navegación interna
  * y lleguen al formulario aunque el visitante haya aterrizado en otra página. Solo se envían a
- * nuestro propio backend junto con la consulta. No van a ninguna plataforma de analytics.
+ * nuestro propio backend junto con la consulta. No se copian a Google Analytics: si hay
+ * consentimiento, GA4 lee los utm_* de la URL de la página, ya filtrados.
  */
 const KEY = 'raices-attribution';
 export const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];

@@ -19,6 +19,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_PATTERN = /^\+?[0-9 ()\-.]+$/;
 const MAX = { name: 120, email: 254, phone: 30 };
 const STEPS = ['typologies', 'purpose', 'heardFrom', 'name', 'contact', 'consents'];
+const elapsedSince = (startedAt) => Date.now() - startedAt;
 const OPTIONAL = new Set(['purpose', 'heardFrom']);
 const AUTO_ADVANCE = new Set(['purpose', 'heardFrom']);
 const FIELD_STEP = { typologies: 0, purpose: 1, heardFrom: 2, name: 3, email: 4, phone: 4 };
@@ -145,6 +146,8 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
   const submissionId = useRef('');
   const inFlight = useRef(false);
   const firstStep = useRef(true);
+  const completedSteps = useRef(new Set());
+  const reportedUnavailable = useRef(false);
 
   const stepId = status === 'sent' ? 'thanks' : STEPS[step];
   const flow = copy.flow;
@@ -154,12 +157,12 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
     return () => clearTimeout(advanceTimer.current);
   }, []);
 
-  // Etapa mostrada (analytics) y cierre sin enviar. Sin datos personales: solo el id de etapa.
+  // Sin endpoint no hay cuestionario: un aviso, una sola vez. El embudo no usa etapas "vistas".
   useEffect(() => {
-    if (!open) return;
-    if (unavailable) trackInterestFormError(lead.project, 'unconfigured');
-    else trackInterestStep(lead.project, stepId, 'viewed');
-  }, [open, stepId, lead.project, unavailable]);
+    if (!open || !unavailable || reportedUnavailable.current) return;
+    reportedUnavailable.current = true;
+    trackInterestFormError(lead.project, 'unconfigured');
+  }, [open, lead.project, unavailable]);
   const stepRef = useRef(stepId);
   useEffect(() => {
     stepRef.current = stepId;
@@ -271,7 +274,11 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
     clearError('typologies');
   };
 
-  const complete = (id) => trackInterestStep(lead.project, id, 'completed');
+  const complete = (id) => {
+    if (completedSteps.current.has(id)) return;
+    completedSteps.current.add(id);
+    trackInterestStep(lead.project, id, 'completed');
+  };
 
   // Precarga de la lámina: las imágenes que puede pedir esta etapa (en Tipologías, una por opción)
   // y la de la etapa siguiente, para que el fundido arranque con la imagen ya descargada.
@@ -401,7 +408,7 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
           utm,
           referrerHost,
           website: honeypot,
-          elapsedMs: Date.now() - startedAt.current,
+          elapsedMs: elapsedSince(startedAt.current),
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -411,7 +418,7 @@ export default function InterestFlow({ open, lead, projectName, projectHref, bro
         error.fields = data.fields;
         throw error;
       }
-      trackInterestFormSubmitted(lead.project);
+      trackInterestFormSubmitted(lead.project, submissionId.current);
       setSentConsents({ project: answers.projectConsent, raices: answers.raicesConsent });
       setStatus('sent');
     } catch (error) {

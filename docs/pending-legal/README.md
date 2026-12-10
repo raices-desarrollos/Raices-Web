@@ -19,6 +19,6 @@ Están en español e inglés, en Forma de pago, Cómo comprar o la FAQ:
 
 ## Política de privacidad
 
-`/privacidad/` es un borrador solo en español, `noindex` y fuera del sitemap. No está aprobada. No hay versión en inglés: el registro en inglés enlaza «Privacy policy (in Spanish)» con `lang="es"`.
+`/privacidad/` es un borrador solo en español, `noindex` y fuera del sitemap. No está aprobada. No hay traducción de la política: el registro en inglés enlaza «Privacy policy (in Spanish)» con `lang="es"`. La única página en inglés es `/en/privacy/`, y cubre únicamente la medición de visitas y las cookies de analytics; no reemplaza al resto.
 
 Antes de traducirla hace falta revisión legal del texto en español: responsable y domicilio, finalidades (registro, novedades del proyecto, futuros desarrollos, consulta de contacto), base de cada autorización, conservación, derechos y vía de ejercicio, proveedores (Cloudflare, Google) y transferencia internacional.

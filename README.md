@@ -56,7 +56,7 @@ El sitio se exporta estático. El formulario **no finge un envío**:
 
 Pasos para activar el email: `functions/README.md`. `CONTACT_TO_EMAIL` está pendiente de confirmar antes de producción.
 
-Los eventos (clic en WhatsApp, envío del formulario) pasan por `app/lib/analytics.js`. Hoy no envía nada.
+Los eventos (clic en WhatsApp, envío del formulario, visitas) pasan por `app/lib/analytics.js` hacia Google Analytics 4, solo con consentimiento y solo en producción. Detalle en `docs/ANALYTICS_SYSTEM.md`.
 
 ## Contenido
 

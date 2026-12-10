@@ -142,7 +142,7 @@ export default function ContactForm({ defaultSubject }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.ok === false) throw new Error(data.error || `HTTP ${response.status}`);
-      trackContactFormSubmitted(projectOf(payload.asunto));
+      trackContactFormSubmitted(projectOf(payload.asunto), submissionId.current);
       setStatus('sent');
       setFields(initialFields);
       submissionId.current = ''; // la próxima consulta es otro envío
