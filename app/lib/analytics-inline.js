@@ -28,6 +28,17 @@ export function analyticsBootstrapScript(overrides = {}) {
       var existing = localStorage.getItem(config.consentKey);
       if (existing === 'granted' || existing === 'denied') document.documentElement.setAttribute('data-analytics-consent', existing);
     } catch (e) {}
+    // ?ga_debug=1 solo habilita DebugView en esta pestaña. Se saca de la URL antes de
+    // cargar gtag: si no, el primer collect usa location.href y manda ga_debug dentro de dl.
+    try {
+      var debugParams = new URLSearchParams(location.search);
+      if (debugParams.get('ga_debug') === '1') {
+        sessionStorage.setItem('raices-ga-debug', '1');
+        debugParams.delete('ga_debug');
+        var debugSearch = debugParams.toString();
+        history.replaceState(history.state, '', location.pathname + (debugSearch ? '?' + debugSearch : '') + (location.hash || ''));
+      }
+    } catch (e) {}
     function looksPersonal(value) {
       var text = String(value || '');
       if (/[^\\s@]+@[^\\s@]+\\.[^\\s@]+/.test(text)) return true;
@@ -194,6 +205,9 @@ export function analyticsBootstrapScript(overrides = {}) {
       return next;
     }
     function gtag(){ window.dataLayer.push(arguments); }
+    function debugEnabled() {
+      try { return sessionStorage.getItem('raices-ga-debug') === '1'; } catch (e) { return false; }
+    }
     function load() {
       if (loaded || !hostAllowed() || readConsent() !== 'granted') return;
       loaded = true;
@@ -212,20 +226,19 @@ export function analyticsBootstrapScript(overrides = {}) {
       window.gtag('set', 'ads_data_redaction', true);
       window.gtag('set', 'url_passthrough', false);
       window.gtag('js', new Date());
-      var debug = false;
-      try {
-        if (new URLSearchParams(location.search).get('ga_debug') === '1') {
-          sessionStorage.setItem('raices-ga-debug', '1');
-          debug = true;
-        } else if (sessionStorage.getItem('raices-ga-debug') === '1') debug = true;
-      } catch (e) {}
+      var debug = debugEnabled();
       var options = {
         send_page_view: false,
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
         cookie_flags: location.protocol === 'https:' ? 'SameSite=Lax;Secure' : 'SameSite=Lax'
       };
-      if (debug) options.debug_mode = true;
+      // El config no alcanza: con send_page_view:false, gtag no copia debug_mode a los
+      // eventos manuales y DebugView no recibe _dbg. También se agrega en cada evento.
+      if (debug) {
+        options.debug_mode = true;
+        window.gtag('set', { debug_mode: true });
+      }
       window.gtag('config', config.measurementId, options);
       var script = document.createElement('script');
       script.async = true;
@@ -268,6 +281,8 @@ export function analyticsBootstrapScript(overrides = {}) {
       var key;
       for (key in safe.params) if (Object.prototype.hasOwnProperty.call(safe.params, key)) payload[key] = safe.params[key];
       payload.transport_type = 'beacon';
+      // Fuera del filtro de parámetros: no es un dato del negocio y un visitante normal no lo lleva.
+      if (debugEnabled()) payload.debug_mode = true;
       if (callback) {
         payload.event_callback = done;
         payload.event_timeout = timeout;

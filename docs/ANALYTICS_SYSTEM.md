@@ -186,8 +186,12 @@ No crea filas en la planilla: el formulario apunta a un puerto local y Playwrigh
 ## DebugView
 
 1. Publicar con el ID real en Production.
-2. Abrir `https://www.raices.dev/?ga_debug=1` y aceptar las cookies. Eso guarda `raices-ga-debug` en `sessionStorage` y manda `debug_mode: true` durante esa pestaña. El parámetro no entra a `page_location`.
-3. En GA4: Admin → Data display → DebugView. Los eventos aparecen con el dispositivo de esa pestaña.
+2. Abrir `https://www.raices.dev/?ga_debug=1` y aceptar las cookies. El script guarda `raices-ga-debug` en `sessionStorage` y borra `ga_debug` de la URL enseguida, antes de cargar gtag. Así el `dl` que gtag arma desde `location.href` no se queda con ese parámetro. Los `utm_*` no se tocan.
+3. Con la bandera activa, cada evento lleva `debug_mode: true` (gtag lo manda como `_dbg`). También va en el `config` y en un `gtag('set')`. El config solo no alcanza: con `send_page_view: false`, gtag no lo copia a los `page_view` manuales y DebugView no muestra el dispositivo.
+4. La bandera vive en la pestaña. Las navegaciones internas de Next siguen marcando los eventos. Quien entra sin `?ga_debug=1` no envía el indicador.
+5. En GA4: Admin → Data display → DebugView. Los eventos aparecen con el dispositivo de esa pestaña.
+
+`debug_mode` no está en la lista de parámetros del negocio. El filtro lo descarta si alguien lo manda como dato del evento; el script lo vuelve a poner recién al armar el hit, y solo si la pestaña está en debug.
 
 DebugView también muestra hits de un navegador con la extensión «Google Analytics Debugger». No dejar `debug_mode` prendido para todos los visitantes: esos hits igual pueden entrar a los informes.
 
