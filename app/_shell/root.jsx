@@ -7,6 +7,7 @@ import '../commercial.css';
 import { projects } from '@/content/projects';
 import { BASE, SITE_URL, brand, seo } from '@/content/shared';
 import { analyticsBootstrapScript } from '../lib/analytics-inline';
+import { BROCHURE_OPENED_KEY, BROCHURE_OPENED_WINDOW_MS } from '../lib/brochure-open';
 import { commercialRedirectHeadScript } from '../lib/prices-redirect';
 import LogoIntro from '../components/LogoIntro';
 import SkipLink from '../components/SkipLink';
@@ -116,6 +117,8 @@ const commercialRedirect = commercialRedirectHeadScript([
       project: entry.slug,
       event: 'brochure_opened',
       flag: '__ceiboBrochureRedirected',
+      dedupeKey: BROCHURE_OPENED_KEY,
+      dedupeMs: BROCHURE_OPENED_WINDOW_MS,
     })),
 ]);
 

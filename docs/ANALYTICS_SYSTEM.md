@@ -61,7 +61,7 @@ Un solo nombre por hecho. Lo que el pedido llamaba `interest_form_completed` es 
 | Evento | Cuándo | Conversión |
 | --- | --- | --- |
 | `page_view` | Primera carga y cada cambio de ruta de Next | No |
-| `brochure_opened` | Se abre `/ceibo/brochure` (el acceso, no la lectura del PDF) | No |
+| `brochure_opened` | Clic en «Ver carpeta de venta» (en la pestaña actual) o visita directa a `/ceibo/brochure`. No es la lectura del PDF | No |
 | `prices_opened` | Se abre `/ceibo/precios` (el acceso, no una reserva) | No |
 | `whatsapp_clicked` | Clic en un acceso a WhatsApp | No |
 | `email_clicked` | Clic en un `mailto` | No |
@@ -124,7 +124,7 @@ Cubre la home, institucionales, proyectos, español (`/`) e inglés (`/en/...`).
 | `/ceibo/precios` | `prices_opened` y replace al sitio externo de precios, con la misma regla de UTM |
 | `/ceibo/interes` | Replace a `/ceibo/registro/` con los UTM por defecto de WhatsApp. Si el enlace trae los suyos, pisan al defecto. No emite un evento propio |
 
-El evento de apertura se emite en la página corta, no en el botón. Un clic del sitio y un enlace pegado en WhatsApp, Instagram o un newsletter pasan por el mismo lugar, una sola vez. El script de `<head>` marca una bandera y el componente de respaldo no vuelve a medir ni a navegar.
+Un clic del sitio (español o inglés, hero o registro) abre `/ceibo/brochure` en otra pestaña. Esa pestaña no hereda el `sessionStorage` del modo debug y salta a Drive enseguida, así que el evento se emite en la pestaña del clic, donde gtag ya está cargado, y la página corta no lo repite. Una visita directa (WhatsApp, Instagram, newsletter) sí lo emite en `/ceibo/brochure`, una sola vez, y después redirige. El script de `<head>` marca una bandera y el componente de respaldo no vuelve a medir ni a navegar.
 
 Si ya había consentimiento, el hit usa beacon y la navegación espera como máximo unos 280 ms (`event_timeout` 200). Sin consentimiento, la redirección es inmediata y no se mide. No se agregó ningún CTA. `/ceibo/precios` sigue sin enlace público. Las navegaciones internas no inventan UTM; el registro sigue llevando los que ya estaban en la sesión, como antes.
 
