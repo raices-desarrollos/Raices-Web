@@ -446,8 +446,9 @@ export const ceiboVidalContent = {
     href: routes.interest(CEIBO_ALIAS),
     project: 'ceibo-vidal',
     /**
-     * Enlace comercial corto para WhatsApp: raices.dev/ceibo/interes. Redirige a /ceibo/registro con
-     * estos UTM (se guardan igual que en cualquier enlace con UTM). Para otra campaña se usa el enlace largo.
+     * Enlace comercial corto para WhatsApp: raices.dev/ceibo/interes. Estos UTM son el respaldo
+     * cuando la visita no trae los suyos y la pestaña no tiene una atribución previa. Para otra
+     * campaña se usa el enlace largo.
      */
     shortLink: {
       href: routes.interestShort(CEIBO_ALIAS),

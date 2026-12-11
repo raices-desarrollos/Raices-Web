@@ -6,8 +6,9 @@ import { BASE, routes } from '@/content/shared';
  * Enlace comercial corto del registro de interés: /ceibo/interes → /ceibo/registro/?utm_source=whatsapp…
  * Con `output: 'export'` no hay redirecciones de servidor: la página lleva un script en línea que
  * navega (`location.replace`) antes de hidratar, sin pantalla intermedia ni entrada en el historial.
- * Los UTM de la campaña se aplican por defecto; si el enlace trae los suyos (p. ej. `utm_content`),
- * esos tienen prioridad. La ruta /ceibo/registro no se toca.
+ * Los UTM de WhatsApp se usan solo si esta pestaña no tiene atribución guardada y el enlace
+ * no trae los suyos. Un parámetro explícito pisa al guardado y al valor por defecto. La ruta
+ * /ceibo/registro no se toca.
  */
 const withShortLink = projects.filter((entry) => entry.lead?.shortLink);
 
@@ -45,7 +46,9 @@ export default async function InterestShortLinkPage({ params }) {
   const target = `${BASE}${routes.interest(entry.lead.alias)}/`;
   const defaults = entry.lead.shortLink.utm;
   const fallback = `${target}?${new URLSearchParams(defaults).toString()}`;
-  const script = `(function(){var q=new URLSearchParams(${JSON.stringify(defaults)});new URLSearchParams(location.search).forEach(function(v,k){q.set(k,v)});location.replace(${JSON.stringify(target)}+'?'+q.toString()+location.hash)})()`;
+  // Defaults solo como respaldo. Lo guardado en la pestaña tiene prioridad sobre ellos,
+  // y los utm_* de esta URL tienen prioridad sobre los dos. No se reenvían otros parámetros.
+  const script = `(function(){var defaults=${JSON.stringify(defaults)};var keys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];var incoming=new URLSearchParams(location.search);var explicit={};keys.forEach(function(k){var v=incoming.get(k);if(v)explicit[k]=v});var stored={};try{var saved=JSON.parse(sessionStorage.getItem('raices-attribution')||'null');if(saved&&saved.utm)keys.forEach(function(k){if(saved.utm[k])stored[k]=saved.utm[k]})}catch(e){}var base=Object.keys(stored).length?stored:defaults;var q=new URLSearchParams();keys.forEach(function(k){var v=explicit[k]||base[k];if(v)q.set(k,v)});location.replace(${JSON.stringify(target)}+'?'+q.toString()+(location.hash||''))})()`;
 
   return (
     <section className="section contact-section" aria-label="Registro de interés">
