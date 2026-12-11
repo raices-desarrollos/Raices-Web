@@ -214,15 +214,28 @@ Nunca hay credenciales en el frontend ni en el repo. `.env*` está en `.gitignor
 ## 8. Enlaces para compartir
 
 ```
-Registro (WhatsApp, enlace comercial):  https://www.raices.dev/ceibo/interes
-Registro (WhatsApp, enlace largo):     https://www.raices.dev/ceibo/registro/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal
-Registro (Instagram): https://www.raices.dev/ceibo/registro/?utm_source=instagram&utm_medium=social&utm_campaign=ceibo_vidal
+Instagram (bio):      https://www.raices.dev/ig
+WhatsApp, carpeta:    https://www.raices.dev/wa/brochure
+WhatsApp, precios:    https://www.raices.dev/wa/precios
+WhatsApp, registro:   https://www.raices.dev/wa/interes
+Registro (enlace largo, otra campaña): https://www.raices.dev/ceibo/registro/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal
 Presentación:         https://www.raices.dev/proyectos/ceibo-vidal/?utm_source=instagram&utm_medium=social&utm_campaign=ceibo_vidal
-Carpeta de venta:     https://www.raices.dev/ceibo/brochure
-Precios y disponibilidad: https://www.raices.dev/ceibo/precios
 ```
 
-**`/ceibo/interes` (enlace corto para WhatsApp).** Redirige a `/ceibo/registro/` con UTM, así la atribución llega a las columnas S–W igual que con el enlace largo. Implementación: `app/(es)/[alias]/interes/page.jsx` (se genera para todo proyecto con `lead.shortLink`; los valores de respaldo están en `app/content/ceibo-vidal.ts`: `utm_source=whatsapp`, `utm_medium=direct`, `utm_campaign=ceibo_vidal`). Como el sitio es `output: 'export'`, no hay redirección de servidor: un script en línea ejecuta `location.replace` antes de hidratar (sin pantalla intermedia ni entrada extra en el historial; sin JavaScript, un enlace «Registrar mi interés» que lleva solo esos tres defaults).
+**Enlaces cortos (`/ig`, `/wa/brochure`, `/wa/precios`, `/wa/interes`).** Son los que se pegan en Instagram y WhatsApp. Un 302 de Vercel (`vercel.json`, lista en `app/lib/short-links.js`) los manda a la ruta que ya existía, con los UTM de la campaña en la query y la barra final del sitio. No son páginas, no están en el menú y no cambian el destino de `/ceibo/brochure`, `/ceibo/precios` ni `/ceibo/interes`.
+
+| Se comparte | Llega a | UTM |
+| --- | --- | --- |
+| `/ig` | `/` | `instagram / social / raices_institucional / bio_home` |
+| `/wa/brochure` | `/ceibo/brochure/` | `whatsapp / direct / ceibo_lanzamiento_dic_2026 / envio_directo_brochure` |
+| `/wa/precios` | `/ceibo/precios/` | `whatsapp / direct / ceibo_lanzamiento_dic_2026 / envio_directo_precios` |
+| `/wa/interes` | `/ceibo/interes/` | `whatsapp / direct / ceibo_lanzamiento_dic_2026 / envio_directo_interes` |
+
+Con y sin barra final responden igual. El 302 no ejecuta el sitio: no hay page view ni evento ahí, y el aviso de cookies sigue en el destino. Brochure y precios miden una sola vez, como una visita directa con esos UTM, y después siguen a Drive o al sitio de precios. `/wa/interes` hereda el replace de `/ceibo/interes`: los cuatro UTM de esta campaña pisan a los defaults `ceibo_vidal`. Para sumar una campaña se edita `app/lib/short-links.js` y el mismo redirect en `vercel.json` (`npm run test:analytics` avisa si no coinciden) y se vuelve a publicar el frontend.
+
+En `next dev` y en GitHub Pages el 302 no existe: esas rutas dan 404. El export estático no puede emitirlo. La vista previa de WhatsApp o Instagram sigue el 302 y usa las etiquetas de la página de destino; el texto que se pega sigue siendo el enlace corto.
+
+**`/ceibo/interes`.** Es la ruta a la que llega `/wa/interes`. Redirige a `/ceibo/registro/` con UTM, así la atribución llega a las columnas S–W igual que con el enlace largo. Implementación: `app/(es)/[alias]/interes/page.jsx` (se genera para todo proyecto con `lead.shortLink`; los valores de respaldo están en `app/content/ceibo-vidal.ts`: `utm_source=whatsapp`, `utm_medium=direct`, `utm_campaign=ceibo_vidal`). Como el sitio es `output: 'export'`, no hay redirección de servidor: un script en línea ejecuta `location.replace` antes de hidratar (sin pantalla intermedia ni entrada extra en el historial; sin JavaScript, un enlace «Registrar mi interés» que lleva solo esos tres defaults).
 
 El orden al armar la query es: lo ya guardado en la pestaña, y encima los `utm_*` de esta URL. Los defaults de WhatsApp ocupan el lugar de lo guardado **solo** cuando la pestaña no tiene ninguno. Una visita nueva a `/ceibo/interes?utm_content=envio_directo` queda `whatsapp / direct / ceibo_vidal` más ese `utm_content`. La misma URL, abierta en una pestaña que ya entró por Instagram, conserva la campaña de Instagram y solo actualiza las claves que el enlace trae. No se copian otros parámetros (`mensaje`, `asunto`). La vista previa de WhatsApp sale de las etiquetas Open Graph de esta misma página; `noindex`. `/ceibo/registro` no cambia. Para otras campañas (Instagram, GYD, un evento) se usa el enlace largo, con los cinco parámetros si hacen falta.
 

@@ -1,0 +1,44 @@
+{
+  "redirects": [
+    {
+      "source": "/ig",
+      "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=raices_institucional&utm_content=bio_home",
+      "statusCode": 302
+    },
+    {
+      "source": "/ig/",
+      "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=raices_institucional&utm_content=bio_home",
+      "statusCode": 302
+    },
+    {
+      "source": "/wa/brochure",
+      "destination": "/ceibo/brochure/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_lanzamiento_dic_2026&utm_content=envio_directo_brochure",
+      "statusCode": 302
+    },
+    {
+      "source": "/wa/brochure/",
+      "destination": "/ceibo/brochure/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_lanzamiento_dic_2026&utm_content=envio_directo_brochure",
+      "statusCode": 302
+    },
+    {
+      "source": "/wa/precios",
+      "destination": "/ceibo/precios/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_lanzamiento_dic_2026&utm_content=envio_directo_precios",
+      "statusCode": 302
+    },
+    {
+      "source": "/wa/precios/",
+      "destination": "/ceibo/precios/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_lanzamiento_dic_2026&utm_content=envio_directo_precios",
+      "statusCode": 302
+    },
+    {
+      "source": "/wa/interes",
+      "destination": "/ceibo/interes/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_lanzamiento_dic_2026&utm_content=envio_directo_interes",
+      "statusCode": 302
+    },
+    {
+      "source": "/wa/interes/",
+      "destination": "/ceibo/interes/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_lanzamiento_dic_2026&utm_content=envio_directo_interes",
+      "statusCode": 302
+    }
+  ]
+}

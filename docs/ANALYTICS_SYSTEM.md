@@ -125,6 +125,9 @@ Cubre la home, institucionales, proyectos, español (`/`) e inglés (`/en/...`).
 | `/ceibo/brochure` | `brochure_opened` y `location.replace` al PDF o a Drive. Copia `utm_*` y el hash. No copia el resto de la query |
 | `/ceibo/precios` | `prices_opened` y replace al sitio externo de precios, con la misma regla de UTM |
 | `/ceibo/interes` | Replace a `/ceibo/registro/` sin emitir un evento propio. Los cinco `utm_*` explícitos pisan a lo ya guardado en la pestaña y a los defaults. Los defaults de WhatsApp solo entran si no hay ni una cosa ni la otra. No copia el resto de la query |
+| `/ig`, `/wa/brochure`, `/wa/precios`, `/wa/interes` | 302 de Vercel hacia la ruta de arriba, con los UTM de esa campaña ya en la query. No son páginas: no hay visita ni evento propio |
+
+Los cuatro enlaces cortos viven en `app/lib/short-links.js` y se repiten en `vercel.json` (el test exige que coincidan). No están en el menú ni en el sitemap. El 302 ocurre antes de servir el HTML, así que el aviso de cookies y la medición quedan en el destino, una sola vez, con las reglas de siempre: la home cuenta un `page_view`; brochure y precios emiten su evento y siguen hacia Drive o el sitio de precios; `/wa/interes` cae en `/ceibo/interes/` y de ahí al registro, sin page view en el medio.
 
 Un clic del sitio (español o inglés, hero o registro) abre `/ceibo/brochure` en otra pestaña. Esa pestaña no hereda el `sessionStorage` del modo debug y salta a Drive enseguida, así que el evento se emite en la pestaña del clic, donde gtag ya está cargado, y la página corta no lo repite. Una visita directa (WhatsApp, Instagram, newsletter) sí lo emite en `/ceibo/brochure`, una sola vez, y después redirige. El script de `<head>` marca una bandera y el componente de respaldo no vuelve a medir ni a navegar.
 
@@ -176,7 +179,7 @@ No poner emails, teléfonos ni nombres en los UTM si se quiere verlos en GA4: el
 npm run test:analytics
 ```
 
-Eso cubre el filtro, los UTM, el contexto de ruta, la redirección, el script del `<head>` (sin red) y que `generate_lead` sale una sola vez.
+Eso cubre el filtro, los UTM, el contexto de ruta, la redirección, el script del `<head>` (sin red), que `generate_lead` sale una sola vez, y que los enlaces cortos de `vercel.json` coinciden con `app/lib/short-links.js`.
 
 En el navegador, contra un `next dev` con un Measurement ID de prueba (nunca el de producción) y el endpoint de formularios interceptado:
 
@@ -254,7 +257,8 @@ Hasta entonces, el acceso se mide en Raíces y la sesión de GA4 termina en la r
 
 ## Limitaciones
 
-- **Sin consentimiento previo, el enlace directo a brochure o precios no se mide.** La redirección no espera a que la persona elija. Si ya había aceptado en ese navegador, el beacon sale antes de irse (tope ~280 ms). Si `gtag.js` no llega a bajar en ese margen, o un bloqueador lo corta, el hit se pierde y la navegación sigue.
+- **Sin consentimiento previo, el enlace directo a brochure o precios no se mide.** La redirección no espera a que la persona elija. Si ya había aceptado en ese navegador, el beacon sale antes de irse (tope ~280 ms). Si `gtag.js` no llega a bajar en ese margen, o un bloqueador lo corta, el hit se pierde y la navegación sigue. `/wa/brochure` y `/wa/precios` llegan a esas mismas rutas: el 302 no agrega otro hit, y tampoco saltea esta limitación.
+- **Los enlaces cortos solo redirigen en Vercel.** `output: 'export'` no puede emitir un 302 desde Next. `vercel.json` lo hace en el dominio de Vercel. En `next dev` y en GitHub Pages esas rutas responden 404. Un 302 no queda cacheado como permanente, pero el navegador puede recordarlo un rato.
 - **Un bloqueador o un navegador sin JavaScript** no genera eventos. Brochure y precios igual redirigen (precios muestra el enlace en `<noscript>`).
 - **Lo que pasa antes de aceptar** no se encola. Aceptar después no reconstruye clics anteriores. El `page_view` de la página actual sí se manda al aceptar.
 - **Retirar el consentimiento** puede producir un único ping de actualización de consentimiento si el tag ya estaba cargado. No manda eventos de contenido.

@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:leads": "node --test \"functions/**/*.test.mjs\"",
-    "test:analytics": "node --test app/lib/analytics-policy.test.mjs app/lib/analytics.test.mjs app/lib/brochure-open.test.mjs",
+    "test:analytics": "node --test app/lib/analytics-policy.test.mjs app/lib/analytics.test.mjs app/lib/brochure-open.test.mjs app/lib/short-links.test.mjs",
     "test:keyboard": "node scripts/qa-interest-keyboard.mjs",
     "test:i18n": "node scripts/qa-i18n.mjs",
     "test:interest": "node scripts/qa-interest-en.mjs",
