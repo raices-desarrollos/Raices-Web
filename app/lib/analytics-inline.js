@@ -196,8 +196,12 @@ export function analyticsBootstrapScript(overrides = {}) {
       if (!next.language) next.language = ctx.language;
       if (!next.page_type) next.page_type = ctx.page_type;
       if (!next.project) next.project = ctx.project;
+      // En todos los eventos: gtag usa page_location como dl. Sin esto, un hit que no es
+      // page_view (precios, carpeta, lead) manda la query cruda, incluido mensaje o un email.
+      var safeLocation = publicLocation(location.href);
+      if (safeLocation && !next.page_location) next.page_location = safeLocation;
       if (name === 'page_view') {
-        next.page_location = publicLocation(location.href);
+        if (safeLocation) next.page_location = safeLocation;
         next.page_path = ctx.page_path;
         if (document.title) next.page_title = document.title;
         if (document.referrer) next.page_referrer = publicReferrer(document.referrer);

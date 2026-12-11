@@ -19,7 +19,7 @@ componentes  →  app/lib/analytics.js  →  window.__raicesTrack
 - `app/lib/analytics.js` es la API que usan los componentes. Ahí se deduplica `generate_lead`.
 - `app/components/AnalyticsPageViews.jsx` manda `page_view` en la primera carga y en cada cambio de ruta de Next.
 - `app/components/ConsentNotice.jsx` es el aviso. La elección vive en `localStorage` (`raices-analytics-consent`: `granted` o `denied`).
-- `app/lib/attribution.js` no se tocó en su contrato: los UTM siguen yendo solo al backend y a la planilla. GA4 no lee ese `sessionStorage`. Lee los `utm_*` de la URL de la página, ya filtrados.
+- `app/lib/attribution.js` no cambia de estrategia. Los UTM van al backend y a la planilla. GA4 no lee ese `sessionStorage`: lee los `utm_*` de la URL de la página, ya filtrados.
 
 El sitio es `output: 'export'`. No hay redirect de servidor ni middleware. Por eso el tag y las redirecciones comerciales son scripts en el HTML.
 
@@ -98,7 +98,9 @@ Solo entran valores de estas listas. Cualquier otra clave (nombre, email, teléf
 | `page_type` | `home`, `projects`, `project`, `about`, `contact`, `units`, `payment`, `how_to_buy`, `expenses`, `market`, `faq`, `privacy`, `interest`, `brochure`, `prices`, `other` |
 | `reason` | Solo en `*_error`: `validation`, `network`, `server`, `rate`, `unconfigured` |
 
-En `page_view` también van `page_path` (sin barra final ni query), `page_location` (origen + path + utm seguros), `page_title` y `page_referrer` (origen + path, sin query).
+En `page_view` también van `page_path` (sin barra final ni query), `page_title` y `page_referrer` (origen + path, sin query).
+
+`page_location` (origen + path + utm seguros) va en **todos** los eventos, no solo en `page_view`. gtag lo usa como `dl`. Si no se manda, un `prices_opened`, un `brochure_opened` o un `generate_lead` saldrían con la query cruda de la página.
 
 Un `utm_*` llega a GA4 solo si matchea `^[a-zA-Z0-9._~+-]{1,80}$` y no parece un email o un teléfono. `mensaje`, `asunto` y `ga_debug` no se reenvían. El mismo UTM, aunque tenga un email, sigue guardándose en la planilla: el filtro es solo de analytics.
 
@@ -122,7 +124,7 @@ Cubre la home, institucionales, proyectos, español (`/`) e inglés (`/en/...`).
 | --- | --- |
 | `/ceibo/brochure` | `brochure_opened` y `location.replace` al PDF o a Drive. Copia `utm_*` y el hash. No copia el resto de la query |
 | `/ceibo/precios` | `prices_opened` y replace al sitio externo de precios, con la misma regla de UTM |
-| `/ceibo/interes` | Replace a `/ceibo/registro/` con los UTM por defecto de WhatsApp. Si el enlace trae los suyos, pisan al defecto. No emite un evento propio |
+| `/ceibo/interes` | Replace a `/ceibo/registro/` sin emitir un evento propio. Los cinco `utm_*` explícitos pisan a lo ya guardado en la pestaña y a los defaults. Los defaults de WhatsApp solo entran si no hay ni una cosa ni la otra. No copia el resto de la query |
 
 Un clic del sitio (español o inglés, hero o registro) abre `/ceibo/brochure` en otra pestaña. Esa pestaña no hereda el `sessionStorage` del modo debug y salta a Drive enseguida, así que el evento se emite en la pestaña del clic, donde gtag ya está cargado, y la página corta no lo repite. Una visita directa (WhatsApp, Instagram, newsletter) sí lo emite en `/ceibo/brochure`, una sola vez, y después redirige. El script de `<head>` marca una bandera y el componente de respaldo no vuelve a medir ni a navegar.
 
@@ -150,13 +152,21 @@ Las que ya usa el equipo, sin inventar otras en los links internos:
 
 | Parámetro | Ejemplo |
 | --- | --- |
-| `utm_source` | `whatsapp`, `instagram`, `newsletter` |
-| `utm_medium` | `direct`, `social`, `email` |
-| `utm_campaign` | `ceibo_vidal` |
-| `utm_content` | pieza o quién envía (`story`, un nombre de campaña corto) |
+| `utm_source` | `instagram`, `whatsapp`, `newsletter`, `gyd`, `evento` |
+| `utm_medium` | `social`, `direct`, `email`, `qr` |
+| `utm_campaign` | `ceibo_lanzamiento_dic_2026`, `raices_institucional`, `ceibo_vidal` |
+| `utm_content` | `bio`, `story`, `brochure`, `precios`, `envio_directo` |
 | `utm_term` | opcional |
 
-`/ceibo/interes` sin query sale como `utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal`. Un `utm_content` agregado a ese enlace se conserva.
+## Atribución
+
+Hay dos registros distintos y no se mezclan.
+
+**Planilla (esta pestaña).** `sessionStorage`, clave `raices-attribution`. Es último toque explícito: si la URL trae algún `utm_*`, ese conjunto reemplaza al anterior. Si no trae ninguno, se conserva el que ya estaba. El sitio de referencia externo se guarda solo la primera vez y solo si el host no es el nuestro. Sin UTM, la columna J queda `Referido: dominio` o `Directo / sin datos`. La columna I es lo que la persona declara en el registro; el contacto la deja vacía. No es el canal detectado.
+
+**GA4 (la sesión de medición).** No lee `sessionStorage`. La campaña sale de los `utm_*` de la URL en el primer hit que se envía con consentimiento. Una navegación interna posterior no los borra de la sesión de GA. Un visitante que rechazó las cookies no tiene sesión en GA4; su fila en la planilla sigue teniendo el canal.
+
+`/ceibo/interes` sin query y sin nada guardado en la pestaña sale como `utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal`. Un `utm_content` agregado a ese enlace, en una visita nueva, se conserva junto con esos tres. Si la pestaña ya tenía una campaña válida, el enlace corto no la pisa con WhatsApp: solo un `utm_*` presente en esa URL reemplaza la clave correspondiente. Un clic de WhatsApp en una pestaña nueva sigue cayendo en los defaults, porque `sessionStorage` no se comparte entre pestañas.
 
 No poner emails, teléfonos ni nombres en los UTM si se quiere verlos en GA4: el filtro los descarta. En la planilla siguen entrando (recortados a 100 caracteres, como antes).
 
@@ -176,8 +186,10 @@ NEXT_PUBLIC_GA_ALLOW_NON_PRODUCTION=1 \
 NEXT_PUBLIC_FORM_ENDPOINT=http://127.0.0.1:4319 \
 npx next dev --port 4311
 
-QA_BASE=http://127.0.0.1:4311 node scripts/qa-analytics.mjs
+QA_BASE=http://localhost:4311 node scripts/qa-analytics.mjs
 ```
+
+Hay que abrir el dev server como `localhost`. Next bloquea los recursos de desarrollo si la página se pide por `127.0.0.1`, y entonces no hidrata: no se guardan los UTM ni salen los eventos.
 
 `qa-analytics.mjs` mira el log `window.__raicesAnalyticsLog` y las URLs de `g/collect` (las responde él, no las deja salir). Recorre carga, navegación, page views duplicados, brochure, precios, WhatsApp, email, contacto exitoso y fallido, registro exitoso y fallido, etapas, UTM, ausencia de datos personales, consentimiento, analytics bloqueado, y un viewport de 390px. Con `QA_BASE_NO_ID` también abre un servidor sin Measurement ID.
 
@@ -225,7 +237,7 @@ Esto no se puede hacer desde el código.
    - Paso 8: `interest_form_submitted`
    - El cierre es `generate_lead` con `form_type = interest` si se quiere la conversión y no solo el envío
 
-8. **Comparar canales.** Los `utm_*` de la primera página con consentimiento alimentan la adquisición de la sesión. Un visitante que rechazó las cookies no tiene sesión en GA4; su fila en la planilla sigue teniendo el canal.
+8. **Comparar canales.** Los `utm_*` del primer hit con consentimiento alimentan la adquisición de la sesión de GA4. La planilla puede mostrar un toque posterior: si la misma pestaña entra después por otro enlace con UTM, la fila nueva lleva ese último toque y la sesión de GA4 que ya estaba abierta no se reescribe. Un visitante que rechazó las cookies no tiene sesión en GA4; su fila sigue teniendo el canal.
 
 ## Sitio externo de precios
 

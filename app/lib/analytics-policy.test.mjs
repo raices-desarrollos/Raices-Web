@@ -194,6 +194,8 @@ test('con consentimiento en producción carga gtag sin page_view automático y f
   assert.equal(hit[2].email, undefined);
   assert.equal(hit[2].transport_type, 'beacon');
   assert.equal(hit[2].debug_mode, undefined);
+  assert.match(hit[2].page_location, /utm_source=whatsapp/);
+  assert.equal(hit[2].page_location.includes('mensaje'), false);
   window.__raicesTrack('page_view', {});
   const view = [...window.dataLayer].reverse().find((entry) => entry[0] === 'event' && entry[1] === 'page_view');
   assert.match(view[2].page_location, /utm_source=whatsapp/);
@@ -250,7 +252,7 @@ test('localhost no envía a la propiedad y un redirect no cuenta page_view', () 
   assert.equal(blocked.window.__raicesAnalyticsLog[0].sent, false);
   assert.equal(blocked.window.__raicesAnalyticsLog[0].params.project, 'institutional');
 
-  const redirect = install({ href: 'https://www.raices.dev/ceibo/precios/?utm_source=whatsapp', consent: 'granted' });
+  const redirect = install({ href: 'https://www.raices.dev/ceibo/precios/?utm_source=whatsapp&mensaje=Ada%20Lovelace', consent: 'granted' });
   const before = redirect.window.dataLayer.filter((entry) => entry[0] === 'event').length;
   redirect.window.__raicesTrack('page_view', {});
   const after = redirect.window.dataLayer.filter((entry) => entry[0] === 'event').length;
@@ -263,6 +265,8 @@ test('localhost no envía a la propiedad y un redirect no cuenta page_view', () 
   const open = [...redirect.window.dataLayer].reverse().find((entry) => entry[1] === 'prices_opened');
   assert.equal(open[2].project, 'ceibo_vidal');
   assert.equal(open[2].page_type, 'prices');
+  assert.match(open[2].page_location, /utm_source=whatsapp/);
+  assert.equal(open[2].page_location.includes('mensaje'), false);
 });
 
 test('rechazar y retirar el consentimiento borra la preferencia de analytics', () => {
