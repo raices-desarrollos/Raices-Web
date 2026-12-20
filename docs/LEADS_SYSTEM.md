@@ -218,11 +218,12 @@ Instagram (bio):      https://www.raices.dev/ig
 WhatsApp, carpeta:    https://www.raices.dev/wa/brochure
 WhatsApp, precios:    https://www.raices.dev/wa/precios
 WhatsApp, registro:   https://www.raices.dev/wa/interes
+WhatsApp, sitio:      https://www.raices.dev/wa/web
 Registro (enlace largo, otra campaña): https://www.raices.dev/ceibo/registro/?utm_source=whatsapp&utm_medium=direct&utm_campaign=ceibo_vidal
 Presentación:         https://www.raices.dev/proyectos/ceibo-vidal/?utm_source=instagram&utm_medium=social&utm_campaign=ceibo_vidal
 ```
 
-**Enlaces cortos (`/ig`, `/wa/brochure`, `/wa/precios`, `/wa/interes`).** Son los que se pegan en Instagram y WhatsApp. Un 302 de Vercel (`vercel.json`, lista en `app/lib/short-links.js`) los manda a la ruta que ya existía, con los UTM de la campaña en la query y la barra final del sitio. No son páginas, no están en el menú y no cambian el destino de `/ceibo/brochure`, `/ceibo/precios` ni `/ceibo/interes`.
+**Enlaces cortos (`/ig`, `/wa/brochure`, `/wa/precios`, `/wa/interes`, `/wa/web`).** Son los que se pegan en Instagram y WhatsApp. Un 302 de Vercel (`vercel.json`, lista en `app/lib/short-links.js`) los manda a la ruta que ya existía, con los UTM de la campaña en la query y la barra final del sitio. No son páginas, no están en el menú y no cambian el destino de `/ceibo/brochure`, `/ceibo/precios` ni `/ceibo/interes`.
 
 | Se comparte | Llega a | UTM |
 | --- | --- | --- |
@@ -230,8 +231,9 @@ Presentación:         https://www.raices.dev/proyectos/ceibo-vidal/?utm_source=
 | `/wa/brochure` | `/ceibo/brochure/` | `whatsapp / direct / ceibo_lanzamiento_dic_2026 / envio_directo_brochure` |
 | `/wa/precios` | `/ceibo/precios/` | `whatsapp / direct / ceibo_lanzamiento_dic_2026 / envio_directo_precios` |
 | `/wa/interes` | `/ceibo/interes/` | `whatsapp / direct / ceibo_lanzamiento_dic_2026 / envio_directo_interes` |
+| `/wa/web` | `/` | `whatsapp / direct / raices_institucional / envio_directo_home` |
 
-Con y sin barra final responden igual. El 302 no ejecuta el sitio: no hay page view ni evento ahí, y el aviso de cookies sigue en el destino. Brochure y precios miden una sola vez, como una visita directa con esos UTM, y después siguen a Drive o al sitio de precios. `/wa/interes` hereda el replace de `/ceibo/interes`: los cuatro UTM de esta campaña pisan a los defaults `ceibo_vidal`. Para sumar una campaña se edita `app/lib/short-links.js` y el mismo redirect en `vercel.json` (`npm run test:analytics` avisa si no coinciden) y se vuelve a publicar el frontend.
+Con y sin barra final responden igual. El 302 no ejecuta el sitio: no hay page view ni evento ahí, y el aviso de cookies sigue en el destino. `/ig` y `/wa/web` llegan a `/` y la home cuenta un solo `page_view`. Brochure y precios miden una sola vez, como una visita directa con esos UTM, y después siguen a Drive o al sitio de precios. `/wa/interes` hereda el replace de `/ceibo/interes`: los cuatro UTM de esta campaña pisan a los defaults `ceibo_vidal`. Para sumar una campaña se edita `app/lib/short-links.js` y el mismo redirect en `vercel.json` (`npm run test:analytics` avisa si no coinciden) y se vuelve a publicar el frontend.
 
 En `next dev` y en GitHub Pages el 302 no existe: esas rutas dan 404. El export estático no puede emitirlo. La vista previa de WhatsApp o Instagram sigue el 302 y usa las etiquetas de la página de destino; el texto que se pega sigue siendo el enlace corto.
 

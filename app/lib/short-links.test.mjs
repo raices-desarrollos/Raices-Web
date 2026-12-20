@@ -50,6 +50,15 @@ test('cada enlace corto apunta a una ruta propia con sus UTM, en orden y sin ter
         utm_content: 'envio_directo_interes',
       },
     },
+    '/wa/web': {
+      pathname: '/',
+      utm: {
+        utm_source: 'whatsapp',
+        utm_medium: 'direct',
+        utm_campaign: 'raices_institucional',
+        utm_content: 'envio_directo_home',
+      },
+    },
   };
 
   assert.deepEqual(SHORT_LINKS.map((link) => link.source), Object.keys(expected));

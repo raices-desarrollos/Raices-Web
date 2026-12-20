@@ -51,6 +51,16 @@ export const SHORT_LINKS = [
       utm_content: 'envio_directo_interes',
     },
   },
+  {
+    source: '/wa/web',
+    pathname: '/',
+    utm: {
+      utm_source: 'whatsapp',
+      utm_medium: 'direct',
+      utm_campaign: 'raices_institucional',
+      utm_content: 'envio_directo_home',
+    },
+  },
 ];
 
 /** Ruta del sitio, con la barra final que usa el export, más los UTM de la campaña. */
